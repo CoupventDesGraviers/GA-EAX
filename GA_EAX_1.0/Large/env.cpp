@@ -132,6 +132,7 @@ bool TEnvironment::TerminationCondition()
 
     return false;
   }
+  return false;   /* inatteignable (fStage vaut 1 ou 2) ; sans lui, comportement indefini selon C++ */
 }
 
 

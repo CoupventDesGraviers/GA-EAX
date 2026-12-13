@@ -16,6 +16,7 @@ int main( int argc, char* argv[] )
   TEnvironment* gEnv = NULL;
   gEnv = new TEnvironment();
   InitURandom();  
+  InitSort();     /* tSort restait NULL : ses methodes etaient appelees sur un pointeur nul */
 
   int d;
   sscanf( argv[3], "%d", &d );
