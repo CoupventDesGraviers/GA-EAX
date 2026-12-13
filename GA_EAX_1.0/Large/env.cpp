@@ -204,7 +204,7 @@ void TEnvironment::GetEdgeFreq()  // Large
   int k0, k1;
   
   for( int j1 = 0; j1 < N; ++j1 )
-    for( int j2 = 0; j2 < fEvaluator->fNearNumMax; ++j2 ) 
+    for( int j2 = 0; j2 <= fEvaluator->fNearNumMax; ++j2 ) 
       fEdgeFreq[ j1 ][ j2 ] = 0;
 
   
