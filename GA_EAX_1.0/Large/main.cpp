@@ -12,6 +12,7 @@
      --max-gen N     arret apres N generations
      --time-limit S  arret apres S secondes de temps reel par essai (initialisation comprise)
      --write-pop     population finale de chaque essai dans <prefixe>_POP_<essai>
+     --start-stage2  commencer directement au Stage II (Block2), pour reprendre une population sauvegardee
      --checkpoint-interval S   toutes les S secondes : meilleur tour dans <prefixe>_Checkpoint.tour (+ .log)
      --pop-snapshot  a chaque sauvegarde, aussi la population dans <prefixe>_POP_snapshot (ancienne : .prev)
    Chaque ligne de generation donne aussi " t=" : temps reel depuis le debut de l'essai.
@@ -21,7 +22,7 @@ static void Usage( const char* prog )
 {
   fprintf( stderr, "usage : %s <essais> <prefixe> <N_pop> <N_ch> <instance.tsp> [population initiale] [options]\n"
                    "options : --seed N, --max-gen N, --time-limit S, --write-pop,\n"
-                   "          --checkpoint-interval S, --pop-snapshot\n", prog );
+                   "          --checkpoint-interval S, --pop-snapshot, --start-stage2\n", prog );
   exit( 2 );
 }
 
@@ -60,6 +61,8 @@ int main( int argc, char* argv[] )
       writePop = true;
     else if( strcmp( argv[a], "--checkpoint-interval" ) == 0 && a + 1 < argc )
       gEnv->fCheckpointIntervalSec = atoll( argv[++a] );
+    else if( strcmp( argv[a], "--start-stage2" ) == 0 )
+      gEnv->fStartStage2 = true;
     else if( strcmp( argv[a], "--pop-snapshot" ) == 0 )
       popSnapshot = true;
     else if( strncmp( argv[a], "--", 2 ) == 0 ){

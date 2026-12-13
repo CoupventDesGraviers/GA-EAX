@@ -18,6 +18,7 @@ void Make2optSol( TEvaluator* eval , TIndi& indi );
 TEnvironment::TEnvironment()
 {
   fEvaluator = new TEvaluator();
+  fStartStage2 = false;
   fMaxGen = 0;
   fTimeLimitSec = 0.0;
   fCheckpointIntervalSec = 0;
@@ -120,6 +121,11 @@ void TEnvironment::Init()
   fStage = 1;          /* Stage I */
   fFlagC[ 0 ] = 4;     /* Diversity preservation: 1:Greedy, 2:--- , 3:Distance, 4:Entropy (see Section 4) */
   fFlagC[ 1 ] = 1;     /* Eset Type: 1:Single-AB, 2:Block2 (see Section 3) */ 
+  if( fStartStage2 ){  /* reprise du Stage II depuis une population sauvegardee */
+    fStage = 2;
+    fFlagC[ 1 ] = 2;
+    fCurNumOfGen1 = 0;
+  }
 } 
 
 /* See Section 2.2 */
