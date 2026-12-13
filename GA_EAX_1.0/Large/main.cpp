@@ -16,6 +16,9 @@
      --checkpoint-interval S   toutes les S secondes : meilleur tour dans <prefixe>_Checkpoint.tour (+ .log)
      --pop-snapshot  a chaque sauvegarde, aussi la population dans <prefixe>_POP_snapshot (ancienne : .prev)
    Options non exactes (autre trajectoire que le code de Nagata) :
+     --g7            candidats du 2-opt et premier passage du recollage : graphe des 7 plus proches voisins
+                     mutuels (ex-aequo compris) au lieu des rangs 1 a 49 et 1 a 9
+     --g7-min K      --g7, et les villes de moins de K voisins G7 completees par leurs plus proches voisins
      --rand30        tirages Rand() sur 30 bits quand n > 32768 (identique a Nagata jusqu'a 32768 villes)
      --2opt-rapide     2-opt initial sans la chasse des villes actives (O(N^2) chez Nagata)
    Chaque ligne de generation donne aussi " t=" : temps reel depuis le debut de l'essai.
@@ -26,7 +29,7 @@ static void Usage( const char* prog )
   fprintf( stderr, "usage : %s <essais> <prefixe> <N_pop> <N_ch> <instance.tsp> [population initiale] [options]\n"
                    "options : --seed N, --max-gen N, --time-limit S, --write-pop,\n"
                    "          --checkpoint-interval S, --pop-snapshot, --start-stage2,\n"
-                  "          non exactes : --2opt-rapide, --rand30\n", prog );
+                  "          non exactes : --2opt-rapide, --rand30, --g7, --g7-min K\n", prog );
   exit( 2 );
 }
 
@@ -67,6 +70,11 @@ int main( int argc, char* argv[] )
       gEnv->fCheckpointIntervalSec = atoll( argv[++a] );
     else if( strcmp( argv[a], "--start-stage2" ) == 0 )
       gEnv->fStartStage2 = true;
+    else if( strcmp( argv[a], "--g7" ) == 0 ){
+      if( gEnv->fG7Min < 0 ) gEnv->fG7Min = 0;
+    }
+    else if( strcmp( argv[a], "--g7-min" ) == 0 && a + 1 < argc )
+      gEnv->fG7Min = atoi( argv[++a] );
     else if( strcmp( argv[a], "--rand30" ) == 0 )
       gRand30 = true;
     else if( strcmp( argv[a], "--2opt-rapide" ) == 0 )

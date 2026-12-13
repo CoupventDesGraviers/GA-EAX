@@ -866,8 +866,13 @@ void TCross::MakeCompleteSol( TIndi& tKid )
       else
 	dis_ab[1] = eval->Direct( a, b_1 ); 
 
-      for( near_num = 1; near_num < nearMax; ++near_num )   
+      /* --g7 : premier passage sur les voisins G7 de a (au lieu des rangs 1 a 9) ; ensuite, comme Nagata */
+      const bool g7 = eval->fG7 && nearMax == 10;
+      const int nq = g7 ? eval->G7Count( a ) : nearMax - 1;
+      const int* rq = g7 ? eval->G7Ranks( a ) : NULL;
+      for( int q = 0; q < nq; ++q )
       {
+	near_num = rq ? rq[ q ] : q + 1;
 	c = eval->fNearCity[ a ][ near_num ];
 	dis_ac = eval->fEdgeDisOrder[ a ][ near_num ];  // Large
 

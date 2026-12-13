@@ -7,6 +7,7 @@
 
 
 #include <string.h>
+#include <vector>
 #include <assert.h>
 
 /* Matrice d'entiers en un seul bloc contigu, lignes de longueur fixe : m[ i ][ k ] = base[ i*stride + k ].
@@ -35,6 +36,16 @@ class TEvaluator {
   void WriteTo( FILE* fp, TIndi& indi );    
   bool ReadFrom( FILE* fp, TIndi& indi );   
   bool CheckValid( int* array, int value ); 
+
+  /* Graphe G7 (--g7, non exact) : (u,v) est candidate si v est parmi les 7 plus proches voisins de u (ex-aequo de
+     la 7e distance compris) et u parmi ceux de v. Range en rangs des listes fNearCity : fG7Rank[ fG7Start[ u ] + q ],
+     rangs croissants (donc distances croissantes). --g7-min K : les villes de moins de K voisins G7 sont completees
+     par leurs plus proches voisins hors G7 (sans cela, usa13509 a 28 villes isolees). */
+  void BuildG7( int minDeg );
+  bool fG7;
+  std::vector<int> fG7Start, fG7Rank;
+  inline int G7Count( int u ) const { return fG7Start[ u+1 ] - fG7Start[ u ]; }
+  inline const int* G7Ranks( int u ) const { return &fG7Rank[ fG7Start[ u ] ]; }
 
   enum { EUC_2D = 0, CEIL_2D = 1, ATT = 2 };
   char fType[ 80 ];                      // Large 

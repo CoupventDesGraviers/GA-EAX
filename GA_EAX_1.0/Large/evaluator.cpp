@@ -9,6 +9,7 @@
 
 TEvaluator::TEvaluator()
 {
+  fG7 = false;
   fWeightKind = -1;
   x = NULL;
   y = NULL;
@@ -298,6 +299,55 @@ void TEvaluator::TranceLinkOrder( TIndi& indi )  // Large
     b = indi.fLink[ i ][ 1 ];
     indi.fOrder[ i ][ 1 ] = this->GetOrd( a, b );
   }
+}
+
+
+void TEvaluator::BuildG7( int minDeg )
+{
+  const int K = 7;
+  if( Ncity - 1 < fNearNumMax || fNearNumMax < K + 1 ){
+    printf( "--g7 : il faut plus de %d villes\n", fNearNumMax + 1 );
+    exit( 1 );
+  }
+  if( minDeg > fNearNumMax ) minDeg = fNearNumMax;
+  /* m[ u ] : nombre de rangs (a partir de 1) a distance <= celle du 7e voisin */
+  std::vector<int> m( Ncity );
+  int tronques = 0;
+  for( int u = 0; u < Ncity; ++u ){
+    int d7 = fEdgeDisOrder[ u ][ K ], r = K;
+    while( r < fNearNumMax && fEdgeDisOrder[ u ][ r+1 ] <= d7 ) ++r;
+    if( r == fNearNumMax && fEdgeDisOrder[ u ][ r ] == d7 ) ++tronques;
+    m[ u ] = r;
+  }
+  fG7Start.assign( Ncity + 1, 0 );
+  fG7Rank.clear();
+  long long aretes = 0, completes = 0;
+  int hist[ 12 ] = { 0 };
+  std::vector<char> pris( fNearNumMax + 1 );
+  for( int u = 0; u < Ncity; ++u ){
+    int deb = (int)fG7Rank.size(), g7 = 0;
+    std::fill( pris.begin(), pris.end(), 0 );
+    for( int r = 1; r <= m[ u ]; ++r ){
+      int v = fNearCity[ u ][ r ];
+      int rv = GetOrd( v, u );
+      if( rv >= 1 && rv <= m[ v ] ){ pris[ r ] = 1; ++g7; }
+    }
+    int manque = minDeg - g7;
+    for( int r = 1; r <= fNearNumMax && manque > 0; ++r )
+      if( !pris[ r ] ){ pris[ r ] = 1; --manque; ++completes; }
+    for( int r = 1; r <= fNearNumMax; ++r )
+      if( pris[ r ] ) fG7Rank.push_back( r );
+    fG7Start[ u+1 ] = (int)fG7Rank.size();
+    aretes += g7;
+    ++hist[ g7 < 11 ? g7 : 11 ];
+    (void)deb;
+  }
+  fG7 = true;
+  fprintf( stderr, "G7 : %lld aretes, degres", aretes / 2 );
+  for( int d = 0; d < 12; ++d ) if( hist[ d ] ) fprintf( stderr, " %d%s:%d", d, d == 11 ? "+" : "", hist[ d ] );
+  fprintf( stderr, " ; %lld candidats ajoutes (--g7-min %d)", completes, minDeg );
+  if( tronques ) fprintf( stderr, " ; %d villes a plus de %d ex-aequo (tronquees)", tronques, fNearNumMax );
+  fprintf( stderr, "\n" );
 }
 
 

@@ -199,6 +199,7 @@ void TKopt::Sub()
   int t1_st; 
   int t_next;
   int dis1, dis2, dis12;
+  int nq; const int* rq;
   
   for( int t = 0; t < fN; ++t ) 
     fActiveV[ t ] = 1;
@@ -216,8 +217,11 @@ LLL1: t1_st = RandMod(fN);
     fFlagRev = 0;
     fT[2] = this->GetPrev( fT[1] );
     dis12 = eval->Direct( fT[1], fT[2] );  /* invariant de la boucle */
-    for( int num1 = 1; num1 < 50; ++num1 )
+    nq = eval->fG7 ? eval->G7Count( fT[1] ) : 49;   /* --g7 : candidats G7, sinon rangs 1 a 49 */
+    rq = eval->fG7 ? eval->G7Ranks( fT[1] ) : NULL;
+    for( int q = 0; q < nq; ++q )
     {
+      int num1 = rq ? rq[ q ] : q + 1;
       fT[4] = eval->fNearCity[ fT[1] ][ num1 ]; 
       fT[3] = this->GetPrev( fT[4] );
       dis1 = dis12 - eval->fEdgeDisOrder[ fT[1] ][ num1 ];  /* = Direct( fT[1], fT[4] ), deja calcule */
@@ -242,8 +246,11 @@ LLL1: t1_st = RandMod(fN);
     fFlagRev = 1;
     fT[2] = this->GetNext( fT[1] );
     dis12 = eval->Direct( fT[1], fT[2] );  /* invariant de la boucle */
-    for( int num1 = 1; num1 < 50; ++num1 )
+    nq = eval->fG7 ? eval->G7Count( fT[1] ) : 49;   /* --g7 : candidats G7, sinon rangs 1 a 49 */
+    rq = eval->fG7 ? eval->G7Ranks( fT[1] ) : NULL;
+    for( int q = 0; q < nq; ++q )
     {
+      int num1 = rq ? rq[ q ] : q + 1;
       fT[4] = eval->fNearCity[ fT[1] ][ num1 ]; 
       fT[3] = this->GetNext( fT[4] );
       dis1 = dis12 - eval->fEdgeDisOrder[ fT[1] ][ num1 ];  /* = Direct( fT[1], fT[4] ), deja calcule */
@@ -319,7 +326,10 @@ void TKopt::SubRapide()
       fFlagRev = rev;
       fT[2] = rev == 0 ? this->GetPrev( fT[1] ) : this->GetNext( fT[1] );
       int dis12 = eval->Direct( fT[1], fT[2] );
-      for( int num1 = 1; num1 < 50; ++num1 ){
+      const int nq = eval->fG7 ? eval->G7Count( fT[1] ) : 49;
+      const int* rq = eval->fG7 ? eval->G7Ranks( fT[1] ) : NULL;
+      for( int q = 0; q < nq; ++q ){
+        int num1 = rq ? rq[ q ] : q + 1;
         fT[4] = eval->fNearCity[ fT[1] ][ num1 ];
         fT[3] = rev == 0 ? this->GetPrev( fT[4] ) : this->GetNext( fT[4] );
         int dis1 = dis12 - eval->fEdgeDisOrder[ fT[1] ][ num1 ];

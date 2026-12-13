@@ -61,6 +61,7 @@ public:
 
   int fNumOfPop;                         /* Number of population members (N_pop in the paper) */
   int fNumOfKids;                        /* Number of offspring solutions (N_ch in the paper) */
+  int fG7Min;                            /* --g7 / --g7-min K : graphe G7 (-1 : non) */
   bool fKoptRapide;                        /* --2opt-rapide : 2-opt initial sans chasse (non exact) */
   bool fStartStage2;                     /* --start-stage2 : commencer au Stage II (Block2) */
   int fMaxGen;                           /* --max-gen : arret apres fMaxGen generations (0 : pas de limite) */
