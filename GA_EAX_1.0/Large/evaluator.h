@@ -23,7 +23,9 @@ class TEvaluator {
   bool ReadFrom( FILE* fp, TIndi& indi );   
   bool CheckValid( int* array, int value ); 
 
+  enum { EUC_2D = 0, CEIL_2D = 1, ATT = 2 };
   char fType[ 80 ];                      // Large 
+  int fWeightKind;                       /* EUC_2D, CEIL_2D ou ATT, fixe par SetInstance */
   int fNearNumMax;
   int **fNearCity;
   int **fEdgeDisOrder;                   // Large

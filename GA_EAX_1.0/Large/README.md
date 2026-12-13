@@ -35,10 +35,12 @@ PARA=1 tests/trajectoire.sh jikken.exe     # un seul processus a la fois
 tests/trajectoire.sh jikken.exe --jeu g7 -- --option   # autre jeu de references, options passees a jikken
 ```
 
-Sur fl1577, pr1002, d1291 et u1817 (EUC_2D) : deux essais complets, pop 100, 30 enfants, graine fixe.
+Sur fl1577, pr1002, d1291, u1817 (EUC_2D), dsj1000 (CEIL_2D) et att532 (ATT) : deux essais complets,
+pop 100, 30 enfants, graine fixe.
 Les lignes `generation: meilleur moyenne`, les resultats des essais et les deux meilleurs tours (ville
 par ville) doivent etre identiques a la reference, ecrite avec le code d'origine compile (commit
-« Compilation MinGW »). Chaque meilleur tour passe aussi le test de validite. Environ 30 s.
+« Compilation MinGW ») ; celles de dsj1000 et att532 avec le commit qui ajoute CEIL_2D et ATT, le
+code d'origine ne lisant que EUC_2D. Chaque meilleur tour passe aussi le test de validite. Environ 40 s.
 
 ### Validite
 

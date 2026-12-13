@@ -8,6 +8,7 @@ TEvaluator::TEvaluator()
 {
   fEdgeDisOrder = NULL;
   fNearCity = NULL;
+  fWeightKind = -1;
   x = NULL;
   y = NULL;
   Ncity = 0;
@@ -99,9 +100,12 @@ void TEvaluator::SetInstance( char filename[] )
   int city_num;
   int min_dis;
 
-  if( strcmp( fType, "EUC_2D" ) != 0 ){        
-    printf( "Please modify program code in TEvaluator::Direct( ) appropriately when EDGE_WEIGHT_TYPE is not EUC_2D.\n" );
-    exit( 1 );  /* After the modification, remove this line. */
+  if( strcmp( fType, "EUC_2D" ) == 0 ) fWeightKind = EUC_2D;
+  else if( strcmp( fType, "CEIL_2D" ) == 0 ) fWeightKind = CEIL_2D;
+  else if( strcmp( fType, "ATT" ) == 0 ) fWeightKind = ATT;
+  else{
+    printf( "EDGE_WEIGHT_TYPE %s is not supported (EUC_2D, CEIL_2D, ATT)\n", fType );
+    exit( 1 );
   }
 
   for( int i = 0; i < Ncity ; ++i )
@@ -171,43 +175,18 @@ void TEvaluator::DoIt( TIndi& indi )
 
 int TEvaluator::Direct( int i, int j )  // Large
 {
-  int d, t;
-  double r;
-
-  /*
-  if( strcmp( fType, "EUC_2D" ) == 0  ) {
-    d = (int)(sqrt((x[i]-x[j])*(x[i]-x[j])+(y[i]-y[j])*(y[i]-y[j]))+0.5);
-  }
-  else if( strcmp( fType, "CEIL_2D" ) == 0  ) {  
-    d = (int)ceil(sqrt((x[i]-x[j])*(x[i]-x[j])+(y[i]-y[j])*(y[i]-y[j])));
-  }
-  else if( strcmp( fType, "ATT" ) == 0  ) { 
-    r = (sqrt(((x[i]-x[j])*(x[i]-x[j])+(y[i]-y[j])*(y[i]-y[j]))/10.0));
-    t = (int)r;
-     if( (double)t < r ) d = t+1;
-    else d = t; 
-  }
-  */
-
-  /* If EUC_2D is not used, plese write an distance function you want to use.
-     This is because the use of ''if statement'' described above is time-consuming. */
-
-
-  // EUC_2D:
-  d = (int)(sqrt((x[i]-x[j])*(x[i]-x[j])+(y[i]-y[j])*(y[i]-y[j]))+0.5); 
-
-  // CEIL_2D:
-  // d = (int)ceil(sqrt((x[i]-x[j])*(x[i]-x[j])+(y[i]-y[j])*(y[i]-y[j])));
-
-  // ATT:
-  /*
-  r = (sqrt(((x[i]-x[j])*(x[i]-x[j])+(y[i]-y[j])*(y[i]-y[j]))/10.0));
-    t = (int)r;
-     if( (double)t < r ) d = t+1;
-    else d = t; 
-  */
-
-  return d;
+  /* Le code d'origine ne calculait que EUC_2D (les autres formules en commentaire) et SetInstance refusait
+     les autres types. Choix par fWeightKind (fixe une fois dans SetInstance) plutot que par strcmp. */
+  double dx = x[i]-x[j];
+  double dy = y[i]-y[j];
+  if( fWeightKind == EUC_2D )
+    return (int)(sqrt(dx*dx+dy*dy)+0.5);
+  if( fWeightKind == CEIL_2D )
+    return (int)ceil(sqrt(dx*dx+dy*dy));
+  double r = sqrt((dx*dx+dy*dy)/10.0);  // ATT
+  int t = (int)r;
+  if( (double)t < r ) return t+1;
+  return t;
 }
 
 

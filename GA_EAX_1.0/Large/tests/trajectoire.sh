@@ -15,7 +15,7 @@ set -u
 ici="$(cd "$(dirname "$0")" && pwd)"
 PY=${PY:-python}
 exe="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"; shift
-maj=0; jeu=nagata; instances="fl1577 pr1002 d1291 u1817"; opts=()
+maj=0; jeu=nagata; instances="fl1577 pr1002 d1291 u1817 dsj1000 att532"; opts=()
 while [ $# -gt 0 ]; do
   case "$1" in
     --maj) maj=1 ;;
