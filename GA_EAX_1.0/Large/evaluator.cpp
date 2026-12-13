@@ -9,6 +9,7 @@
 
 TEvaluator::TEvaluator()
 {
+  fHilbert = false;
   fG7 = false;
   fWeightKind = -1;
   x = NULL;
@@ -97,6 +98,7 @@ void TEvaluator::SetInstance( char filename[] )
 
   /* Le parcours d'origine coute O(N^2 * fNearNumMax) : plus de 400 s a 100 000 villes. La grille donne les
      memes listes ; le parcours d'origine reste pour N <= fNearNumMax (listes incompletes, voir plus bas). */
+  if( fHilbert ) this->RenumberHilbert();
   if( Ncity - 1 < fNearNumMax )
     this->BuildNearListNaive();
   else
@@ -302,6 +304,52 @@ void TEvaluator::TranceLinkOrder( TIndi& indi )  // Large
 }
 
 
+/* indice de (px, py) sur la courbe de Hilbert d'un carre n x n (n puissance de 2) ; repris de ga-eax-g7 */
+static unsigned long long HilbertIndex( unsigned int n, unsigned int px, unsigned int py )
+{
+  unsigned long long d = 0;
+  for( unsigned int s = n / 2; s > 0; s /= 2 ){
+    const unsigned int rx = ( px & s ) > 0, ry = ( py & s ) > 0;
+    d += (unsigned long long)s * s * ( ( 3 * rx ) ^ ry );
+    if( ry == 0 ){
+      if( rx == 1 ){
+        px = n - 1 - px;
+        py = n - 1 - py;
+      }
+      const unsigned int t = px; px = py; py = t;
+    }
+  }
+  return d;
+}
+
+
+/* villes triees par indice de Hilbert (grille 65536 x 65536 ; egalites : numero d'origine) ; x, y renumerotes */
+void TEvaluator::RenumberHilbert()
+{
+  const int n = Ncity;
+  const unsigned int side = 1u << 16;
+  double x0 = x[0], x1 = x[0], y0 = y[0], y1 = y[0];
+  for( int i = 1; i < n; ++i ){
+    x0 = std::min( x0, x[i] ); x1 = std::max( x1, x[i] );
+    y0 = std::min( y0, y[i] ); y1 = std::max( y1, y[i] );
+  }
+  const double scale = ( side - 1 ) / std::max( std::max( x1 - x0, y1 - y0 ), 1.0 );
+  std::vector<std::pair<unsigned long long,int> > key( n );
+  for( int i = 0; i < n; ++i )
+    key[ i ] = std::make_pair( HilbertIndex( side, (unsigned int)( ( x[i] - x0 ) * scale ),
+                                             (unsigned int)( ( y[i] - y0 ) * scale ) ), i );
+  std::sort( key.begin(), key.end() );
+  fOld.resize( n ); fNew.resize( n );
+  std::vector<double> nx( n ), ny( n );
+  for( int k = 0; k < n; ++k ){
+    const int o = key[ k ].second;
+    fOld[ k ] = o; fNew[ o ] = k;
+    nx[ k ] = x[ o ]; ny[ k ] = y[ o ];
+  }
+  for( int k = 0; k < n; ++k ){ x[ k ] = nx[ k ]; y[ k ] = ny[ k ]; }
+}
+
+
 void TEvaluator::BuildG7( int minDeg )
 {
   const int K = 7;
@@ -370,8 +418,8 @@ void TEvaluator::WriteTo( FILE* fp, TIndi& indi )
 
   count = 0;
   pre = -1;
-  curr = 0;
-  st = 0;
+  curr = fHilbert ? fNew[ 0 ] : 0;   /* --hilbert : le tour ecrit commence aussi par la ville 1 */
+  st = curr;
   while( 1 )
   {
     Array[ count++ ] = curr + 1;
@@ -395,6 +443,8 @@ void TEvaluator::WriteTo( FILE* fp, TIndi& indi )
   if( this->CheckValid( Array.data(), indi.fEvaluationValue ) == false ){
     printf( "Individual is invalid \n" );
   }
+  if( fHilbert )
+    for( int i = 0; i < Ncity; ++i ) Array[ i ] = fOld[ Array[ i ] - 1 ] + 1;
 
   fprintf( fp, "%d %d\n", indi.fN, indi.fEvaluationValue );
   for( int i = 0; i < indi.fN; ++i )
@@ -420,6 +470,11 @@ bool TEvaluator::ReadFrom( FILE* fp, TIndi& indi )
     if( fscanf( fp, "%d", &Array[ i ] ) == EOF )
       return false;
   }
+  if( fHilbert )
+    for( int i = 0; i < Ncity; ++i ){
+      if( Array[ i ] < 1 || Array[ i ] > Ncity ) return false;
+      Array[ i ] = fNew[ Array[ i ] - 1 ] + 1;
+    }
 
   if( this->CheckValid( Array.data(), indi.fEvaluationValue ) == false ){
     printf( "Individual is invalid \n" );

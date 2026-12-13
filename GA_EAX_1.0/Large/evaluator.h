@@ -42,6 +42,13 @@ class TEvaluator {
      rangs croissants (donc distances croissantes). --g7-min K : les villes de moins de K voisins G7 sont completees
      par leurs plus proches voisins hors G7 (sans cela, usa13509 a 28 villes isolees). */
   void BuildG7( int minDeg );
+
+  /* --hilbert (non exact) : villes renumerotees dans l'ordre d'une courbe de Hilbert (villes proches = indices
+     proches = memoire proche). Les fichiers (instance, population lue, tours ecrits) gardent la numerotation
+     d'origine : conversion dans ReadFrom et WriteTo (fOld[ interne ] = origine, fNew[ origine ] = interne). */
+  bool fHilbert;
+  std::vector<int> fOld, fNew;
+  void RenumberHilbert();
   bool fG7;
   std::vector<int> fG7Start, fG7Rank;
   inline int G7Count( int u ) const { return fG7Start[ u+1 ] - fG7Start[ u ]; }
