@@ -11,13 +11,14 @@
      --seed N        graine (1111 par defaut, celle du code d'origine)
      --max-gen N     arret apres N generations
      --time-limit S  arret apres S secondes de temps reel par essai (initialisation comprise)
+     --write-pop     population finale de chaque essai dans <prefixe>_POP_<essai>
    Chaque ligne de generation donne aussi " t=" : temps reel depuis le debut de l'essai.
 */
 
 static void Usage( const char* prog )
 {
   fprintf( stderr, "usage : %s <essais> <prefixe> <N_pop> <N_ch> <instance.tsp> [population initiale] [options]\n"
-                   "options : --seed N, --max-gen N, --time-limit S\n", prog );
+                   "options : --seed N, --max-gen N, --time-limit S, --write-pop\n", prog );
   exit( 2 );
 }
 
@@ -44,6 +45,7 @@ int main( int argc, char* argv[] )
   gEnv->fFileNameInitPop = NULL;
 
   int seed = 1111;
+  bool writePop = false;
   for( int a = 6; a < argc; ++a ){
     if( strcmp( argv[a], "--seed" ) == 0 && a + 1 < argc )
       seed = atoi( argv[++a] );
@@ -51,6 +53,8 @@ int main( int argc, char* argv[] )
       gEnv->fMaxGen = atoi( argv[++a] );
     else if( strcmp( argv[a], "--time-limit" ) == 0 && a + 1 < argc )
       gEnv->fTimeLimitSec = atof( argv[++a] );
+    else if( strcmp( argv[a], "--write-pop" ) == 0 )
+      writePop = true;
     else if( strncmp( argv[a], "--", 2 ) == 0 ){
       fprintf( stderr, "option inconnue ou incomplete : %s\n", argv[a] );
       Usage( argv[0] );
@@ -72,7 +76,8 @@ int main( int argc, char* argv[] )
 
     gEnv->PrintOn( n, dstFile );       
     gEnv->WriteBest( dstFile );  
-    // gEnv->WritePop( n, dstFile );
+    if( writePop )
+      gEnv->WritePop( n, dstFile );
   }
 
   delete gEnv;
