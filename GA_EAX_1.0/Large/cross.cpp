@@ -1743,8 +1743,11 @@ void TCross::Add_AB( int AB_num )
   fUsedAB[ AB_num ] = 1;
   ++fNumOfUsedAB;
 
+  /* fWeight_RR est symetrique (SetWeight ecrit les deux cases) : la ligne AB_num se lit d'un bloc, la colonne
+     sautait de fMaxNumOfABcycle entiers (24 Ko) a chaque case. */
+  const int* rr = fWeight_RR[ AB_num ];
   for( int s1 = 0; s1 < fNumOfABcycle; ++s1 ){
-    fWeight_SR[ s1 ] += fWeight_RR[ s1 ][ AB_num ];
+    fWeight_SR[ s1 ] += rr[ s1 ];
   }
 }
 
@@ -1758,8 +1761,11 @@ void TCross::Delete_AB( int AB_num )
   fUsedAB[ AB_num ] = 0;
   --fNumOfUsedAB;
 
+  /* fWeight_RR est symetrique (SetWeight ecrit les deux cases) : la ligne AB_num se lit d'un bloc, la colonne
+     sautait de fMaxNumOfABcycle entiers (24 Ko) a chaque case. */
+  const int* rr = fWeight_RR[ AB_num ];
   for( int s1 = 0; s1 < fNumOfABcycle; ++s1 ){
-    fWeight_SR[ s1 ] -= fWeight_RR[ s1 ][ AB_num ];
+    fWeight_SR[ s1 ] -= rr[ s1 ];
   }
 }
 
