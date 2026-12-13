@@ -3,6 +3,7 @@
 #endif
 
 #include <ctype.h>
+#include <vector>
 
 TEvaluator::TEvaluator()
 {
@@ -73,7 +74,7 @@ void TEvaluator::SetInstance( char filename[] )
 
   x = new double [ Ncity ]; 
   y = new double [ Ncity ]; 
-  int checkedN[ Ncity ];
+  std::vector<int> checkedN( Ncity );     /* tableaux de Ncity entiers sur le tas : sur la pile (2 Mo), WriteTo + CheckValid debordent vers 260 000 villes */
 
   int xi, yi; 
   for( int i = 0; i < Ncity; ++i ) 
@@ -219,7 +220,7 @@ int TEvaluator::GetOrd( int a, int b )  // Large
 void TEvaluator::WriteTo( FILE* fp, TIndi& indi ) 
 {
   assert( Ncity == indi.fN );
-  int Array[ Ncity ];
+  std::vector<int> Array( Ncity );
   int curr, next, pre, st, count;
 
   count = 0;
@@ -246,7 +247,7 @@ void TEvaluator::WriteTo( FILE* fp, TIndi& indi )
       break;
   }
 
-  if( this->CheckValid( Array, indi.fEvaluationValue ) == false ){
+  if( this->CheckValid( Array.data(), indi.fEvaluationValue ) == false ){
     printf( "Individual is invalid \n" );
   }
 
@@ -260,7 +261,7 @@ void TEvaluator::WriteTo( FILE* fp, TIndi& indi )
 bool TEvaluator::ReadFrom( FILE* fp, TIndi& indi )
 {
   assert( Ncity == indi.fN );
-  int Array[ Ncity ];
+  std::vector<int> Array( Ncity );
   int curr, next, pre, st, count;
   int N, value;
 
@@ -275,7 +276,7 @@ bool TEvaluator::ReadFrom( FILE* fp, TIndi& indi )
       return false;
   }
 
-  if( this->CheckValid( Array, indi.fEvaluationValue ) == false ){
+  if( this->CheckValid( Array.data(), indi.fEvaluationValue ) == false ){
     printf( "Individual is invalid \n" );
     return false;
   }
@@ -299,7 +300,7 @@ bool TEvaluator::ReadFrom( FILE* fp, TIndi& indi )
 
 bool TEvaluator::CheckValid( int* array, int value )
 {
-  int check[ Ncity ];
+  std::vector<int> check( Ncity );
   int distance;
 
   for( int i = 0; i < Ncity; ++i ){
