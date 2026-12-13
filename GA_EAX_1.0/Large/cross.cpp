@@ -952,12 +952,17 @@ void TCross::MakeCompleteSol( TIndi& tKid )
 	      d = dd[ j2 ];
 	      dis_cd = dis_cdd[ j2 ];
 
-	      diff = dis_ab[j1] + dis_cd - dis_ac - eval->Direct(b, d);  // Large
+	      /* Direct >= 0, donc diff <= borne : si borne <= max_diff, le test diff > max_diff echoue
+		 sans calculer Direct( b, d ) */
+	      int borne = dis_ab[j1] + dis_cd - dis_ac;
+	      if( borne > max_diff ){
+		diff = borne - eval->Direct(b, d);  // Large
 
-	      if( diff > max_diff ) 
-	      { 
-	        aa = a; bb = b; a1 = c; b1 = d;
-	        max_diff = diff;
+		if( diff > max_diff ) 
+		{ 
+		  aa = a; bb = b; a1 = c; b1 = d;
+		  max_diff = diff;
+		}
 	      }
 
 	      diff =  dis_ab[j1] + dis_cd -
