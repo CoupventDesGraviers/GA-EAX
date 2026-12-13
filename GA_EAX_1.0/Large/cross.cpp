@@ -16,9 +16,7 @@ TCross::TCross( int N )
      Stage I du premier essai). Les essais suivants gardent, comme avant, la derniere valeur du Stage II. */
   fBest_Num_E = 0;
 
-  near_data = new int* [ fN ];
-  for ( int j = 0; j < fN; ++j ) 
-    near_data[j] = new int [ 5 ];
+  near_data = new int [ fN ][ 5 ];
 
   /*
   fABcycle = new int* [ fMaxNumOfABcycle ];
@@ -44,15 +42,11 @@ TCross::TCross( int N )
   // Speed Up Start
   fOrder = new int [ fN ];
   fInv = new int [ fN ];
-  fSegment = new int* [ fN ];
-  for ( int j = 0; j < fN; ++j ) 
-    fSegment[ j ] = new int [ 2 ];
+  fSegment = new int [ fN ][ 2 ];
   fSegUnit = new int [ fN ]; 
   fSegPosiList = new int[ fN ];
   LinkAPosi = new int [ fN ];
-  LinkBPosi = new int* [ fN ];
-  for ( int j = 0; j < fN; ++j ) 
-    LinkBPosi[ j ] = new int [ 2 ];
+  LinkBPosi = new int [ fN ][ 2 ];
   fPosiSeg = new int [ fN ];
   fNumOfElementInUnit = new int [ fN ]; 
   fCenterUnit = new int [ fN ]; 
@@ -61,24 +55,16 @@ TCross::TCross( int N )
   fListOfCenterUnit = new int [ fN+2 ]; 
   fSegForCenter = new int [ fN ]; 
   fGainAB = new int [ fN ]; 
-  fModiEdge = new int* [ fN ]; 				 
-  for ( int j = 0; j < fN; ++j ) 
-    fModiEdge[ j ] = new int [ 4 ]; 				 
-  fBestModiEdge = new int* [ fN ]; 				 
-  for ( int j = 0; j < fN; ++j ) 
-    fBestModiEdge[ j ] = new int [ 4 ]; 				 
+  fModiEdge = new int [ fN ][ 4 ];
+  fBestModiEdge = new int [ fN ][ 4 ];
   fAppliedCylce = new int [ fN ];
   fBestAppliedCylce = new int [ fN ];
   // Speed Up End
 
   // Block2
   fNumOfElementINAB = new int [ fMaxNumOfABcycle ];
-  fInEffectNode = new int* [ fN ];
-  for( int i = 0; i < fN; ++i )
-    fInEffectNode[ i ] = new int [ 2 ];
-  fWeight_RR = new int* [ fMaxNumOfABcycle ];
-  for( int i = 0; i < fMaxNumOfABcycle; ++i )
-    fWeight_RR[ i ] = new int [ fMaxNumOfABcycle ];
+  fInEffectNode = new int [ fN ][ 2 ];
+  fWeight_RR.Alloc( fMaxNumOfABcycle, fMaxNumOfABcycle );
   fWeight_SR = new int [ fMaxNumOfABcycle ];
   fWeight_C = new int [ fMaxNumOfABcycle ];
   fUsedAB = new int [ fN ];
@@ -93,24 +79,11 @@ TCross::TCross( int N )
       fABcycleOrd[j][j2] = new int [ 2 ];
   }
   */
-  fABcycleLOrd = new int* [ fN * 3 ];          // Large
-  for ( int j = 0; j < fN * 3; ++j ){ 
-    fABcycleLOrd[ j ] = new int [ 2 ];
-  }
+  fABcycleLOrd = new int [ fN * 3 ][ 2 ];          // Large
 
-  fModiEdgeOrd = new int** [ fN ];          // Large
-  for ( int j = 0; j < fN; ++j ){ 
-    fModiEdgeOrd[ j ] = new int* [ 4 ];
-    for ( int j2 = 0; j2 < 4; ++j2 ) 
-      fModiEdgeOrd[j][j2] = new int [ 2 ];
-  }
+  fModiEdgeOrd = new int [ fN ][ 4 ][ 2 ];          // Large
 
-  fBestModiEdgeOrd = new int** [ fN ];          // Large
-  for ( int j = 0; j < fN; ++j ){ 
-    fBestModiEdgeOrd[ j ] = new int* [ 4 ];
-    for ( int j2 = 0; j2 < 4; ++j2 ) 
-      fBestModiEdgeOrd[j][j2] = new int [ 2 ];
-  }
+  fBestModiEdgeOrd = new int [ fN ][ 4 ][ 2 ];          // Large
 }
 
 TCross::~TCross()
@@ -123,8 +96,6 @@ TCross::~TCross()
   delete [] fRoute;
   delete [] fPermu;
 
-  for ( int j = 0; j < fN; ++j ) 
-    delete[] near_data[ j ];
   delete[] near_data;
 
   delete[] fABcycleL;
@@ -140,14 +111,10 @@ TCross::~TCross()
   delete [] fOrder;
   delete [] fInv;
 
-  for ( int j = 0; j < fN; ++j ) 
-    delete[] fSegment[ j ];
   delete[] fSegment;
   delete[] fSegUnit;
   delete [] fSegPosiList;
   delete [] LinkAPosi;
-  for ( int j = 0; j < fN; ++j ) 
-    delete[] LinkBPosi[ j ];
   delete [] LinkBPosi;
   delete [] fPosiSeg;
   delete [] fNumOfElementInUnit; 
@@ -156,11 +123,7 @@ TCross::~TCross()
   delete [] fSegForCenter;
   delete [] fGainAB;
 
-  for ( int j = 0; j < fN; ++j ) 
-    delete[] fModiEdge[ j ];
   delete [] fModiEdge;
-  for ( int j = 0; j < fN; ++j ) 
-    delete[] fBestModiEdge[ j ];
   delete [] fBestModiEdge;
   delete [] fAppliedCylce;
   delete [] fBestAppliedCylce;
@@ -168,12 +131,8 @@ TCross::~TCross()
 
   // Block2
   delete [] fNumOfElementINAB;
-  for ( int j = 0; j < fN; ++j ) 
-    delete [] fInEffectNode[ j ];
   delete [] fInEffectNode;
-  for( int i = 0; i < fMaxNumOfABcycle; ++i )
-    delete [] fWeight_RR[ i ];
-  delete [] fWeight_RR;
+  fWeight_RR.Free();
   delete [] fWeight_SR;
   delete [] fWeight_C;
   delete [] fUsedAB;
@@ -181,24 +140,8 @@ TCross::~TCross()
   delete [] fABcycleInEset;
 
 
-  for ( int j = 0; j < fN * 3 ; ++j )  // Large
-    delete[] fABcycleLOrd[ j ];
   delete[] fABcycleLOrd;
-
-  for ( int j = 0; j < fN; ++j ){   // Large
-    for ( int j2 = 0; j2 < 4; ++j2 ){ 
-      delete[] fModiEdgeOrd[ j ][ j2 ];
-    }
-    delete [] fModiEdgeOrd[ j ];
-  }
   delete[] fModiEdgeOrd;
-
-  for ( int j = 0; j < fN; ++j ){   // Large
-    for ( int j2 = 0; j2 < 4; ++j2 ){ 
-      delete[] fBestModiEdgeOrd[ j ][ j2 ];
-    }
-    delete [] fBestModiEdgeOrd[ j ];
-  }
   delete[] fBestModiEdgeOrd;
 }
 
@@ -239,7 +182,7 @@ TCross::~TCross()
 }
 
 
-void TCross::DoIt( TIndi& tKid, TIndi& tPa2, int numOfKids, int flagP, int flagC[ 10 ], int **fEdgeFreq )
+void TCross::DoIt( TIndi& tKid, TIndi& tPa2, int numOfKids, int flagP, int flagC[ 10 ], TLignes& fEdgeFreq )
 {
   int Num;    
   int jnum, centerAB; 
@@ -1304,7 +1247,7 @@ void TCross::GoToBest( TIndi& tKid )
 }
 
 
-void TCross::IncrementEdgeFreq( int **fEdgeFreq )
+void TCross::IncrementEdgeFreq( TLignes& fEdgeFreq )
 {
   int j, jnum, cem;
   int r1, r2, b1, b2;
@@ -1377,7 +1320,7 @@ void TCross::IncrementEdgeFreq( int **fEdgeFreq )
 }
 
 
-double TCross::Cal_ENT_Loss( int **fEdgeFreq ) // Large Large Large
+double TCross::Cal_ENT_Loss( TLignes& fEdgeFreq ) // Large Large Large
 {
   int j, jnum, cem;
   int r1, r2, b1, b2;

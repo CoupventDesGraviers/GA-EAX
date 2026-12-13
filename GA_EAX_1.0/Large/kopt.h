@@ -52,22 +52,22 @@ private:
 
   int fFixNumOfSeg;
   int fNumOfSeg;   
-  int **fLink;     
+  int (*fLink)[ 2 ];     
   int *fSegCity;   
   int *fOrdCity;   
 
   int *fOrdSeg;    
   int *fOrient;    
-  int **fLinkSeg;  
+  int (*fLinkSeg)[ 2 ];  
   int *fSizeSeg;   
-  int **fCitySeg;  
+  int (*fCitySeg)[ 2 ];  
 
   int *fT;
   int fFlagRev;  
   int fTourLength;
 
   int *fActiveV;
-  int **fInvNearList; 
+  TLignes fInvNearList; 
   int *fNumOfINL;     
   
   int *fArray;

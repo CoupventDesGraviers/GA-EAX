@@ -27,8 +27,9 @@ int main( int argc, char* argv[] )
   TCross* cross = new TCross( N );
   cross->eval = ev;
   cross->fNumOfPop = 100;
-  int** freq = new int* [ N ];
-  for( int i = 0; i < N; ++i ){ freq[ i ] = new int [ ev->fNearNumMax+1 ]; for( int k = 0; k <= ev->fNearNumMax; ++k ) freq[ i ][ k ] = 0; }
+  TLignes freq;
+  freq.Alloc( N, ev->fNearNumMax+1 );
+  for( int i = 0; i < N; ++i ) for( int k = 0; k <= ev->fNearNumMax; ++k ) freq[ i ][ k ] = 0;
 
   int erreurs = 0;
   for( int type = 1; type <= 2; ++type ){
@@ -46,8 +47,7 @@ int main( int argc, char* argv[] )
             memes ? "identique au parent" : "MODIFIE" );
     if( !memes || cross->fNumOfABcycle != 0 ) ++erreurs;
   }
-  for( int i = 0; i < N; ++i ) delete [] freq[ i ];
-  delete [] freq;
+  freq.Free();
   delete cross; delete kopt; delete ev;
   printf( erreurs ? "ECHEC\n" : "OK\n" );
   return erreurs ? 1 : 0;

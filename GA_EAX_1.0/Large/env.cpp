@@ -30,10 +30,7 @@ TEnvironment::TEnvironment()
 
 TEnvironment::~TEnvironment()
 {
-  int N = fEvaluator->Ncity;
-  for( int i = 0; i < N; ++i ) 
-    delete [] fEdgeFreq[ i ];
-  delete [] fEdgeFreq;
+  fEdgeFreq.Free();
 
   delete [] fIndexForMating;
   delete [] tCurPop;
@@ -64,9 +61,7 @@ void TEnvironment::Define()
   tKopt->eval = fEvaluator;
   tKopt->SetInvNearList();
 
-  fEdgeFreq = new int* [ N ]; 
-  for( int i = 0; i < N; ++i ) 
-    fEdgeFreq[ i ] = new int [ fEvaluator->fNearNumMax+1 ]; // Large
+  fEdgeFreq.Alloc( N, fEvaluator->fNearNumMax+1 ); // Large
 }
 
 

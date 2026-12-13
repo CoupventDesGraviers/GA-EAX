@@ -29,7 +29,7 @@ public:
   void SetParents( const TIndi& tPa1, const TIndi& tPa2,     /* Set information of the parent tours */
 		   int flagC[ 10 ], int numOfKids ); 
   void DoIt( TIndi& tKid, TIndi& tPa2, int numOfKids,        /* Main procedure of EAX */
-	     int flagP, int flagC[ 10 ], int** fEdgeFreq ); 
+	     int flagP, int flagC[ 10 ], TLignes& fEdgeFreq ); 
   void SetABcycle( const TIndi& parent1, const TIndi& parent2, /* Step 2 of EAX */
 		   int flagC[ 10 ], int numOfKids );
   void FormABcycle( const TIndi& tPa1, const TIndi& tPa2 );     /* Store an AB-cycle found */
@@ -39,9 +39,9 @@ public:
   void MakeUnit();                                      /* Step 5-1 of EAX */ 
   void BackToPa1( TIndi& tKid );                        /* Undo the parent p_A */
   void GoToBest( TIndi& tKid );                         /* Modify tKid to the best offspring solution */
-  void IncrementEdgeFreq( int **fEdgeFreq );            /* Increment fEdgeFreq[][] */
-  int Cal_ADP_Loss( int **fEdgeFreq );                  /* Compute the difference in the averate distance */
-  double Cal_ENT_Loss( int **fEdgeFreq );               /* Compute the difference in the edge entropy */
+  void IncrementEdgeFreq( TLignes& fEdgeFreq );            /* Increment fEdgeFreq[][] */
+  int Cal_ADP_Loss( TLignes& fEdgeFreq );                  /* Compute the difference in the averate distance */
+  double Cal_ENT_Loss( TLignes& fEdgeFreq );               /* Compute the difference in the edge entropy */
 
   void SetWeight( const TIndi& parent1, const TIndi& parent2 ); /* Block2 */
   int Cal_C_Naive();                                            /* Block2 */
@@ -61,7 +61,7 @@ private:
   TIndi tBestTmp;
   int r,exam;
   int exam_flag;
-  int **near_data;
+  int (*near_data)[ 5 ];
   int *koritsu, *bunki, *kori_inv, *bun_inv;
   int koritsu_many,bunki_many;
   int st,ci,pr,stock,st_appear;
@@ -87,7 +87,7 @@ private:
   // Speed Up Start
   int *fOrder;    
   int *fInv;      
-  int **fSegment; 
+  int (*fSegment)[ 2 ]; 
   int *fSegUnit;  
   		       
   int fNumOfUnit; 
@@ -95,7 +95,7 @@ private:
   int *fSegPosiList;
   int fNumOfSPL;    
   int *LinkAPosi;   
-  int **LinkBPosi;  
+  int (*LinkBPosi)[ 2 ];  
   int *fPosiSeg;    
   int *fNumOfElementInUnit; 
   int *fCenterUnit;         
@@ -108,8 +108,8 @@ private:
   int fGainModi;            
   int fNumOfModiEdge;				 
   int fNumOfBestModiEdge;				 
-  int **fModiEdge;				 
-  int **fBestModiEdge;			
+  int (*fModiEdge)[ 4 ];				 
+  int (*fBestModiEdge)[ 4 ];			
   int fNumOfAppliedCycle;
   int fNumOfBestAppliedCycle;
   int *fAppliedCylce;
@@ -118,8 +118,8 @@ private:
 
   // Block2
   int *fNumOfElementINAB;    
-  int **fInEffectNode; 
-  int **fWeight_RR; 
+  int (*fInEffectNode)[ 2 ]; 
+  TLignes fWeight_RR; 
   int *fWeight_SR;  
   int *fWeight_C;   
   int *fUsedAB, fNumOfUsedAB;
@@ -131,9 +131,9 @@ private:
   int fDis_AB;     
   int fBest_Num_C, fBest_Num_E;
 
-  int **fABcycleLOrd;           // Large
-  int ***fModiEdgeOrd;          // Large
-  int ***fBestModiEdgeOrd;      // Large
+  int (*fABcycleLOrd)[ 2 ];           // Large
+  int (*fModiEdgeOrd)[ 4 ][ 2 ];          // Large
+  int (*fBestModiEdgeOrd)[ 4 ][ 2 ];      // Large
 };
 
 

@@ -7,27 +7,19 @@ TKopt::TKopt( int N )
 {
   fN = N;
 
-  fLink = new int* [ fN ];
-  for( int i = 0; i < fN; ++i ) 
-    fLink[ i ] = new int [ 2 ];
+  fLink = new int [ fN ][ 2 ];
   fOrdCity = new int [ fN ];
   fOrdSeg = new int [ fN ];
   fSegCity = new int [ fN ];
   fOrient = new int [ fN ];
-  fLinkSeg = new int* [ fN ];
-  for( int i = 0; i < fN; ++i ) 
-    fLinkSeg[ i ] = new int [ 2 ];
+  fLinkSeg = new int [ fN ][ 2 ];
   fSizeSeg = new int [ fN ];
-  fCitySeg = new int* [ fN ];
-  for( int i = 0; i < fN; ++i ) 
-    fCitySeg[ i ] = new int [ 2 ];
+  fCitySeg = new int [ fN ][ 2 ];
 
   fT = new int [ 5 ];
 
   fActiveV = new int [ fN ];
-  fInvNearList = new int* [ fN ];
-  for( int i = 0; i < fN; ++i ) 
-    fInvNearList[ i ] = new int [ 500 ];
+  fInvNearList.Alloc( fN, 500 );
   fNumOfINL = new int [ fN ];
 
   fArray = new int [ fN+2 ]; 
@@ -38,21 +30,13 @@ TKopt::TKopt( int N )
 
 TKopt::~TKopt()
 {
-  for( int i = 0; i < fN; ++i ) 
-    delete [] fLink[ i ];
   delete [] fLink;
 
-  for( int i = 0; i < fN; ++i ) 
-    delete [] fLinkSeg[ i ];
   delete [] fLinkSeg;
 
-  for( int i = 0; i < fN; ++i ) 
-    delete [] fCitySeg[ i ];
   delete [] fCitySeg;
 
-  for( int i = 0; i < fN; ++i ) 
-    delete [] fInvNearList[ i ];
-  delete [] fInvNearList;
+  fInvNearList.Free();
 
   delete [] fOrdCity;
   delete [] fOrdSeg;

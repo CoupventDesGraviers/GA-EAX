@@ -77,7 +77,7 @@ public:
                                             solution was found */ 
   long int fBestAccumeratedNumCh;        /* The accumulated number of offspring solutions at which 
                                             the current best solution was found */
-  int **fEdgeFreq;                       /* The frequency of the edges of the population */
+  TLignes fEdgeFreq;                          /* The frequency of the edges of the population */
   double fAverageValue;                  /* The average tour lengths of the population */
   int fBestValue;                        /* The tour lenght of the best tour in the population */
   int fBestIndex;                        /* Index of the best population member */
