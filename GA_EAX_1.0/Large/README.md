@@ -19,7 +19,21 @@ jikken.exe <essais> <prefixe> <N_pop> <N_ch> <instance.tsp> [population initiale
 ```
 
 Sorties : `<prefixe>_Result` (une ligne par essai), `<prefixe>_BestSol` (meilleur tour de chaque essai),
-sur la sortie standard une ligne `generation: meilleur moyenne` par generation.
+sur la sortie standard une ligne `generation: meilleur moyenne t=<secondes>` par generation.
+
+Options (apres les cinq arguments ; un argument qui n'est pas une option est la population initiale) :
+
+| option | effet |
+|---|---|
+| `--seed N` | graine (1111 par defaut, celle du code d'origine) |
+| `--max-gen N` | arret de l'essai apres N generations |
+| `--time-limit S` | arret de l'essai apres S secondes de temps reel (initialisation comprise) |
+| `--write-pop` | population finale de chaque essai dans `<prefixe>_POP_<essai>` |
+| `--checkpoint-interval S` | toutes les S secondes : meilleur tour dans `<prefixe>_Checkpoint.tour`, une ligne dans `.log` |
+| `--pop-snapshot` | a chaque point de controle, aussi la population dans `<prefixe>_POP_snapshot` (precedente : `.prev`) |
+| `--start-stage2` | commencer au Stage II (Block2), pour reprendre une population sauvegardee |
+
+Sans option, le programme suit exactement la trajectoire du code d'origine (voir Tests).
 
 ## Tests
 
