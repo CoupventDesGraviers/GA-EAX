@@ -4,6 +4,7 @@
 
 #include <ctype.h>
 #include <vector>
+#include <limits.h>
 
 TEvaluator::TEvaluator()
 {
@@ -142,7 +143,7 @@ void TEvaluator::SetInstance( char filename[] )
     
     for( int j1 = 1; j1 <= fNearNumMax; ++j1 )  // Large
     {
-      min_dis = 100000000;
+      min_dis = INT_MAX;         /* 100000000 a l'origine : distances au-dela, city_num restait celui du tour precedent */
       for( int j2 = 0; j2 < Ncity ; ++j2 )
       { 
 	if( DisTmp[ j2 ] <= min_dis && checkedN[ j2 ] == 0 )
