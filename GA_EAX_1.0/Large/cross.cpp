@@ -252,6 +252,14 @@ void TCross::DoIt( TIndi& tKid, TIndi& tPa2, int numOfKids, int flagP, int flagC
   assert( fEvalType == 1 || fEvalType == 4 );
   assert( fEsetType == 1 || fEsetType == 2 );
 
+  /* Parents identiques : aucun cycle AB, rien a recombiner. Sans ce test, Block2 trie un tableau vide et
+     TSort::Index_B lit fNumOfElementINAB[0], reste d'un appel precedent (assertion, ou valeur arbitraire). */
+  if( fNumOfABcycle == 0 ){
+    fNumOfGeneratedCh = 0;
+    fFlagImp = 0;
+    return;
+  }
+
   if ( numOfKids <= fNumOfABcycle ) 
     Num = numOfKids;
   else 
