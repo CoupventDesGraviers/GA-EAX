@@ -18,6 +18,7 @@ void Make2optSol( TEvaluator* eval , TIndi& indi );
 TEnvironment::TEnvironment()
 {
   fEvaluator = new TEvaluator();
+  fPrevBestValue = 0;     /* valeur de tBest.fEvaluationValue a la construction de TIndi */
   fStartStage2 = false;
   fMaxGen = 0;
   fTimeLimitSec = 0.0;
@@ -108,6 +109,7 @@ void TEnvironment::DoIt()
     ++fCurNumOfGen;
   }
 
+  tBest = tCurPop[ fBestIndex ];   /* meilleur de la derniere generation, comme dans le code d'origine */
   this->fTimeEnd = clock();   
 }
  
@@ -170,7 +172,7 @@ bool TEnvironment::TerminationCondition()
 
 void TEnvironment::SetAverageBest() 
 {
-  int stockBest = tBest.fEvaluationValue;
+  int stockBest = fPrevBestValue;
   
   fAverageValue = 0.0;
   fBestIndex = 0;
@@ -184,10 +186,12 @@ void TEnvironment::SetAverageBest()
     }
   }
   
-  tBest = tCurPop[ fBestIndex ];
+  /* Le code d'origine recopiait ici tCurPop[ fBestIndex ] dans tBest a chaque generation (O(N)). La copie
+     est faite seulement quand tBest est lu : fin de l'essai (DoIt) et points de controle. */
+  fPrevBestValue = fBestValue;
   fAverageValue /= (double)fNumOfPop;
 
-  if( tBest.fEvaluationValue < stockBest ){
+  if( fBestValue < stockBest ){
     fStagBest = 0;
     fBestNumOfGen = fCurNumOfGen;
     fBestAccumeratedNumCh = fAccumurateNumCh;
@@ -333,6 +337,7 @@ void TEnvironment::ReadPop( char* fileName )
 /* fCheckpointFile : dernier meilleur tour (ecrase) ; <fCheckpointFile>.log : une ligne par sauvegarde */
 void TEnvironment::WriteCheckpoint()
 {
+  tBest = tCurPop[ fBestIndex ];
   FILE* fp = fopen( fCheckpointFile, "w" );
   if( fp != NULL ){
     fEvaluator->WriteTo( fp, tBest );

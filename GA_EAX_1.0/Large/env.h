@@ -81,6 +81,9 @@ public:
   double fAverageValue;                  /* The average tour lengths of the population */
   int fBestValue;                        /* The tour lenght of the best tour in the population */
   int fBestIndex;                        /* Index of the best population member */
+  int fPrevBestValue;                    /* meilleure longueur de la generation precedente : ce que valait
+                                            tBest.fEvaluationValue dans le code d'origine, qui recopiait tBest a
+                                            chaque generation (0 avant la premiere, conserve d'un essai a l'autre) */
   int* fIndexForMating;                  /* Mating list (r[] in the paper) */
 
   int fStagBest;                         /* The number of generations during which no improvement  
