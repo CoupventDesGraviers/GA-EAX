@@ -2,6 +2,8 @@
 #include "evaluator.h"
 #endif
 
+#include <ctype.h>
+
 TEvaluator::TEvaluator()
 {
   fEdgeDisOrder = NULL;
@@ -29,37 +31,42 @@ TEvaluator::~TEvaluator()
 void TEvaluator::SetInstance( char filename[] )
 {
   FILE* fp;
-  int flag;
   int n;
   char word[ 80 ];
   int *DisTmp;
 
   fp = fopen( filename, "r" );
-
+  if( fp == NULL ){
+    printf( "Cannot open %s\n", filename );
+    exit( 1 );
+  }
 
   ////// read instance //////
-  while( 1 ){
-    if( fscanf( fp, "%s", word ) == EOF )
+  /* En-tete lu ligne par ligne : "MOT : valeur", "MOT: valeur" et "MOT:valeur" sont acceptes. */
+  char line[ 4096 ];
+  bool coordSection = false;
+  Ncity = 0;
+  fType[ 0 ] = '\0';
+  while( fgets( line, sizeof( line ), fp ) != NULL ){
+    char key[ 80 ];
+    char *p = line;
+    int k = 0;
+    while( *p == ' ' || *p == '\t' ) ++p;
+    while( ( isalnum( (unsigned char)*p ) || *p == '_' ) && k < 79 ) key[ k++ ] = *p++;
+    key[ k ] = '\0';
+    while( *p == ' ' || *p == '\t' ) ++p;
+    if( *p == ':' ) ++p;
+
+    if( strcmp( key, "NODE_COORD_SECTION" ) == 0 ){
+      coordSection = true;
       break;
-
-    if( strcmp( word, "DIMENSION" ) == 0 ){
-      fscanf( fp, "%s", word ); 
-      assert( strcmp( word, ":" ) == 0 );
-      fscanf( fp, "%d", &Ncity ); 
-    } 
-
-    if( strcmp( word, "EDGE_WEIGHT_TYPE" ) == 0 ){
-      fscanf( fp, "%s", word ); 
-      assert( strcmp( word, ":" ) == 0 );
-      fscanf( fp, "%s", fType ); 
-    } 
-
-    if( strcmp( word, "NODE_COORD_SECTION" ) == 0 ) 
-      break;
-      
-
+    }
+    if( strcmp( key, "DIMENSION" ) == 0 )
+      sscanf( p, "%d", &Ncity );
+    else if( strcmp( key, "EDGE_WEIGHT_TYPE" ) == 0 )
+      sscanf( p, "%79s", fType );
   }
-  if( strcmp( word, "NODE_COORD_SECTION" ) != 0 ){
+  if( !coordSection || Ncity <= 0 ){
     printf( "Error in reading the instance\n" );
     exit(0);
   }
