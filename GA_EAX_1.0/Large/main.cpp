@@ -12,13 +12,16 @@
      --max-gen N     arret apres N generations
      --time-limit S  arret apres S secondes de temps reel par essai (initialisation comprise)
      --write-pop     population finale de chaque essai dans <prefixe>_POP_<essai>
+     --checkpoint-interval S   toutes les S secondes : meilleur tour dans <prefixe>_Checkpoint.tour (+ .log)
+     --pop-snapshot  a chaque sauvegarde, aussi la population dans <prefixe>_POP_snapshot (ancienne : .prev)
    Chaque ligne de generation donne aussi " t=" : temps reel depuis le debut de l'essai.
 */
 
 static void Usage( const char* prog )
 {
   fprintf( stderr, "usage : %s <essais> <prefixe> <N_pop> <N_ch> <instance.tsp> [population initiale] [options]\n"
-                   "options : --seed N, --max-gen N, --time-limit S, --write-pop\n", prog );
+                   "options : --seed N, --max-gen N, --time-limit S, --write-pop,\n"
+                   "          --checkpoint-interval S, --pop-snapshot\n", prog );
   exit( 2 );
 }
 
@@ -45,7 +48,7 @@ int main( int argc, char* argv[] )
   gEnv->fFileNameInitPop = NULL;
 
   int seed = 1111;
-  bool writePop = false;
+  bool writePop = false, popSnapshot = false;
   for( int a = 6; a < argc; ++a ){
     if( strcmp( argv[a], "--seed" ) == 0 && a + 1 < argc )
       seed = atoi( argv[++a] );
@@ -55,6 +58,10 @@ int main( int argc, char* argv[] )
       gEnv->fTimeLimitSec = atof( argv[++a] );
     else if( strcmp( argv[a], "--write-pop" ) == 0 )
       writePop = true;
+    else if( strcmp( argv[a], "--checkpoint-interval" ) == 0 && a + 1 < argc )
+      gEnv->fCheckpointIntervalSec = atoll( argv[++a] );
+    else if( strcmp( argv[a], "--pop-snapshot" ) == 0 )
+      popSnapshot = true;
     else if( strncmp( argv[a], "--", 2 ) == 0 ){
       fprintf( stderr, "option inconnue ou incomplete : %s\n", argv[a] );
       Usage( argv[0] );
@@ -63,6 +70,19 @@ int main( int argc, char* argv[] )
       gEnv->fFileNameInitPop = argv[a];
     else
       Usage( argv[0] );
+  }
+
+  if( gEnv->fCheckpointIntervalSec > 0 ){
+    gEnv->fCheckpointFile = new char[ strlen( dstFile ) + 32 ];
+    sprintf( gEnv->fCheckpointFile, "%s_Checkpoint.tour", dstFile );
+    if( popSnapshot ){
+      gEnv->fPopSnapshotFile = new char[ strlen( dstFile ) + 32 ];
+      sprintf( gEnv->fPopSnapshotFile, "%s_POP_snapshot", dstFile );
+    }
+  }
+  else if( popSnapshot ){
+    fprintf( stderr, "--pop-snapshot demande --checkpoint-interval\n" );
+    return 2;
   }
 
   InitURandom( seed );   /* InitURandom() du code d'origine = InitURandom( 1111 ) */

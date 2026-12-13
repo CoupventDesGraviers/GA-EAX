@@ -49,6 +49,8 @@ public:
   void WriteBest( char* dstFile );       /* Write the best tour */
   void WritePop( int n, char* dstFile ); /* Write the population */
   void ReadPop( char* fileName );        /* Read an initial population */
+  void WriteCheckpoint();                /* --checkpoint-interval : meilleur tour (+ population) */
+  void WritePopSnapshot();               /* --pop-snapshot : population complete, ecriture sure */
 
 
   TEvaluator* fEvaluator;                /* Distance of the edges */
@@ -60,6 +62,10 @@ public:
   int fNumOfPop;                         /* Number of population members (N_pop in the paper) */
   int fNumOfKids;                        /* Number of offspring solutions (N_ch in the paper) */
   int fMaxGen;                           /* --max-gen : arret apres fMaxGen generations (0 : pas de limite) */
+  long long fCheckpointIntervalSec;      /* --checkpoint-interval : sauvegarde toutes les S secondes (0 : aucune) */
+  char* fCheckpointFile;                 /* <prefixe>_Checkpoint.tour (+ .log) */
+  char* fPopSnapshotFile;                /* <prefixe>_POP_snapshot, ou NULL */
+  double fLastCheckpointSecs;
   double fTimeLimitSec;                  /* --time-limit : arret apres ce temps reel par essai, initialisation
                                             comprise (0 : pas de limite) */
   TIndi* tCurPop;                        /* Current population members */

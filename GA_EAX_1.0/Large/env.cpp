@@ -20,6 +20,9 @@ TEnvironment::TEnvironment()
   fEvaluator = new TEvaluator();
   fMaxGen = 0;
   fTimeLimitSec = 0.0;
+  fCheckpointIntervalSec = 0;
+  fCheckpointFile = NULL;
+  fPopSnapshotFile = NULL;
 }
 
 
@@ -69,6 +72,7 @@ void TEnvironment::DoIt()
 {
   this->fTimeStart = clock();   
   fWallStart = NowWallSecs();
+  fLastCheckpointSecs = fWallStart;
 
   if( fFileNameInitPop == NULL )
     this->InitPop();                       
@@ -85,6 +89,11 @@ void TEnvironment::DoIt()
     this->SetAverageBest();
     printf( "%d: %d %lf t=%.3f\n", fCurNumOfGen, fBestValue, fAverageValue, NowWallSecs() - fWallStart );
     fflush( stdout );
+
+    if( fCheckpointIntervalSec > 0 && NowWallSecs() - fLastCheckpointSecs >= (double)fCheckpointIntervalSec ){
+      this->WriteCheckpoint();
+      fLastCheckpointSecs = NowWallSecs();
+    }
 
     if( this->TerminationCondition() ) break;
 
@@ -315,3 +324,63 @@ void TEnvironment::ReadPop( char* fileName )
 }
 
 
+/* fCheckpointFile : dernier meilleur tour (ecrase) ; <fCheckpointFile>.log : une ligne par sauvegarde */
+void TEnvironment::WriteCheckpoint()
+{
+  FILE* fp = fopen( fCheckpointFile, "w" );
+  if( fp != NULL ){
+    fEvaluator->WriteTo( fp, tBest );
+    fclose( fp );
+  }
+
+  char logname[ 4096 ];
+  snprintf( logname, sizeof( logname ), "%s.log", fCheckpointFile );
+  FILE* lp = fopen( logname, "a" );
+  if( lp != NULL ){
+    fprintf( lp, "elapsed=%.3fh gen=%d stage=%d best=%d avg=%.3f\n",
+             ( NowWallSecs() - fWallStart ) / 3600.0, fCurNumOfGen, fStage, fBestValue, fAverageValue );
+    fclose( lp );
+  }
+  fprintf( stderr, "checkpoint written: %s (gen=%d best=%d)\n", fCheckpointFile, fCurNumOfGen, fBestValue );
+  fflush( stderr );
+
+  if( fPopSnapshotFile != NULL )
+    this->WritePopSnapshot();
+}
+
+
+/* La nouvelle population est complete sur disque (.tmp) avant de toucher a l'ancienne, gardee en .prev :
+   un arret a tout moment laisse au moins une population lisible. Un echec d'ecriture est signale, le run
+   continue. */
+void TEnvironment::WritePopSnapshot()
+{
+  char tmpName[ 4096 ], prevName[ 4096 ];
+  snprintf( tmpName, sizeof( tmpName ), "%s.tmp", fPopSnapshotFile );
+  snprintf( prevName, sizeof( prevName ), "%s.prev", fPopSnapshotFile );
+
+  FILE* fp = fopen( tmpName, "w" );
+  bool ok = ( fp != NULL );
+  if( ok ){
+    for( int s = 0; s < fNumOfPop; ++s )
+      fEvaluator->WriteTo( fp, tCurPop[ s ] );
+    ok = ( ferror( fp ) == 0 );
+    if( fclose( fp ) != 0 ) ok = false;
+  }
+  if( !ok ){
+    fprintf( stderr, "population snapshot FAILED: %s\n", tmpName );
+    fflush( stderr );
+    remove( tmpName );
+    return;
+  }
+
+  remove( prevName );
+  rename( fPopSnapshotFile, prevName );    /* echoue sans consequence a la premiere sauvegarde */
+  if( rename( tmpName, fPopSnapshotFile ) != 0 ){
+    fprintf( stderr, "population snapshot rename FAILED: %s\n", tmpName );
+    fflush( stderr );
+    return;
+  }
+  fprintf( stderr, "population snapshot written: %s (gen=%d stage=%d best=%d)\n",
+           fPopSnapshotFile, fCurNumOfGen, fStage, fBestValue );
+  fflush( stderr );
+}
