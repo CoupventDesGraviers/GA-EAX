@@ -929,18 +929,28 @@ void TCross::MakeCompleteSol( TIndi& tKid )
 
 	if( fCenterUnit[ c ] == 0 )   
 	{
+	  /* d, Direct( c, d ) et Direct( a, d ) ne dependent pas de j1 : calcules une fois pour j2 = 0, 1 */
+	  int dd[ 2 ], dis_cdd[ 2 ], dis_ad[ 2 ];
+	  for( j2 = 0; j2 < 2; ++j2 )
+	  {
+	    dd[ j2 ] = tKid.fLink[ c ][ j2 ];
+	    k_cd = tKid.fOrder[ c ][ j2 ];    // Large
+	    if( k_cd != -1 )
+	      dis_cdd[ j2 ] = eval->fEdgeDisOrder[ c ][ k_cd ];
+	    else
+	      dis_cdd[ j2 ] = eval->Direct( c, dd[ j2 ] ); 
+	    dis_ad[ j2 ] = eval->Direct( a, dd[ j2 ] );
+	  }
+
 	  for( j1 = 0; j1 < 2; ++j1 )
 	  {
 	    b = fListOfCenterUnit[ s-1+2*j1 ];
+	    int dis_bc = eval->Direct( b, c );   /* ne depend pas de j2 */
 
             for( j2 = 0; j2 < 2; ++j2 )
 	    {
-	      d = tKid.fLink[ c ][ j2 ];
-	      k_cd = tKid.fOrder[ c ][ j2 ];    // Large
-	      if( k_cd != -1 )
-		dis_cd = eval->fEdgeDisOrder[ c ][ k_cd ];
-	      else
-		dis_cd = eval->Direct( c, d ); 
+	      d = dd[ j2 ];
+	      dis_cd = dis_cdd[ j2 ];
 
 	      diff = dis_ab[j1] + dis_cd - dis_ac - eval->Direct(b, d);  // Large
 
@@ -951,7 +961,7 @@ void TCross::MakeCompleteSol( TIndi& tKid )
 	      }
 
 	      diff =  dis_ab[j1] + dis_cd -
-		eval->Direct(a, d) - eval->Direct(b, c);     // Large
+		dis_ad[ j2 ] - dis_bc;     // Large
 	      if( diff > max_diff ) 
 	      {
 	        aa = a; bb = b; a1 = d; b1 = c;
