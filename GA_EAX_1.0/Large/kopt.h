@@ -1,5 +1,6 @@
 #ifndef __KOPT__
 #define __KOPT__
+#include <vector>
 
 #ifndef __RAND__
 #include "rand.h"
@@ -67,7 +68,8 @@ private:
   int fTourLength;
 
   int *fActiveV;
-  TLignes fInvNearList; 
+  std::vector<int> fInvNearList;   /* listes inverses a plat (voir SetInvNearList) */
+  std::vector<int> fInvStart;
   int *fNumOfINL;     
   
   int *fArray;

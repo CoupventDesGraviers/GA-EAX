@@ -19,7 +19,6 @@ TKopt::TKopt( int N )
   fT = new int [ 5 ];
 
   fActiveV = new int [ fN ];
-  fInvNearList.Alloc( fN, 500 );
   fNumOfINL = new int [ fN ];
 
   fArray = new int [ fN+2 ]; 
@@ -36,7 +35,6 @@ TKopt::~TKopt()
 
   delete [] fCitySeg;
 
-  fInvNearList.Free();
 
   delete [] fOrdCity;
   delete [] fOrdSeg;
@@ -53,6 +51,9 @@ TKopt::~TKopt()
 }
 
 
+/* Listes inverses : les villes i dont c est l'un des 50 premiers voisins (rang 0, la ville elle-meme, compris).
+   Rangees a plat (CSR) : fInvNearList[ fInvStart[ c ] + k ], k < fNumOfINL[ c ]. Nagata reservait 500 cases par
+   ville (2 Go a 1 million de villes) ; au-dela de 500, il ignorait les suivantes : la meme limite est gardee. */
 void TKopt::SetInvNearList()
 {
   assert( eval->fNearNumMax >= 50 ); 
@@ -61,15 +62,25 @@ void TKopt::SetInvNearList()
   for( int i = 0; i < fN; ++i ) 
     fNumOfINL[ i ] = 0;
 
+  for( int i = 0; i < fN; ++i )
+    for( int k = 0; k < 50; ++k )
+      ++fNumOfINL[ eval->fNearCity[i][k] ];
+  fInvStart.assign( fN + 1, 0 );
+  for( int i = 0; i < fN; ++i ){
+    for( ; fNumOfINL[ i ] > 500; --fNumOfINL[ i ] ){   /* un message par entree ignoree, comme Nagata */
+      printf( "Check fNumOfINL[c] < 500 ) in kopt.cpp \n" );
+      fflush( stdout );
+    }
+    fInvStart[ i + 1 ] = fInvStart[ i ] + fNumOfINL[ i ];
+    fNumOfINL[ i ] = 0;
+  }
+  fInvNearList.assign( fInvStart[ fN ], 0 );
+
   for( int i = 0; i < fN; ++i ){ 
     for( int k = 0; k < 50; ++k ){ 
       c = eval->fNearCity[i][k];
-      if( fNumOfINL[c] < 500 )
-	fInvNearList[ c ][ fNumOfINL[c]++ ] = i;  
-      else{
-	printf( "Check fNumOfINL[c] < 500 ) in kopt.cpp \n" );
-	fflush( stdout );
-      }
+      if( fNumOfINL[c] < fInvStart[ c + 1 ] - fInvStart[ c ] )
+	fInvNearList[ fInvStart[ c ] + fNumOfINL[c]++ ] = i;  
     }
   } 
 }
@@ -217,7 +228,7 @@ LLL1: t1_st = Rand()%fN;
 
 	  for( int a = 1; a <= 4; ++a )
 	    for( int k = 0; k < fNumOfINL[fT[a]]; ++k )
-	      fActiveV[ this->fInvNearList[fT[a]][k] ] = 1;
+	      fActiveV[ fInvNearList[ fInvStart[fT[a]] + k ] ] = 1;
 	  
 	  goto LLL1;
 	}
@@ -243,7 +254,7 @@ LLL1: t1_st = Rand()%fN;
 	  
 	  for( int a = 1; a <= 4; ++a )
 	    for( int k = 0; k < fNumOfINL[fT[a]]; ++k )
-	      fActiveV[ this->fInvNearList[fT[a]][k] ] = 1;
+	      fActiveV[ fInvNearList[ fInvStart[fT[a]] + k ] ] = 1;
 
 	  goto LLL1;
 	}
