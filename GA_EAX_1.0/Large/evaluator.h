@@ -25,6 +25,8 @@ class TEvaluator {
   TEvaluator();
   ~TEvaluator();
   void SetInstance( char filename[] );
+  void BuildNearListNaive();             /* listes de voisins, parcours d'origine O(N^2 fNearNumMax) */
+  void BuildNearListGrid();              /* memes listes, par une grille */
   void DoIt( TIndi& indi );
   int Direct( int i, int j );           // Large 
   void TranceLinkOrder( TIndi& indi );  // Large

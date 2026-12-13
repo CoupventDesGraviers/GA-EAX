@@ -5,6 +5,7 @@
 #include <ctype.h>
 #include <vector>
 #include <limits.h>
+#include <algorithm>
 
 TEvaluator::TEvaluator()
 {
@@ -29,7 +30,6 @@ void TEvaluator::SetInstance( char filename[] )
   FILE* fp;
   int n;
   char word[ 80 ];
-  int *DisTmp;
 
   fp = fopen( filename, "r" );
   if( fp == NULL ){
@@ -69,9 +69,7 @@ void TEvaluator::SetInstance( char filename[] )
 
   x = new double [ Ncity ]; 
   y = new double [ Ncity ]; 
-  std::vector<int> checkedN( Ncity );     /* tableaux de Ncity entiers sur le tas : sur la pile (2 Mo), WriteTo + CheckValid debordent vers 260 000 villes */
 
-  int xi, yi; 
   for( int i = 0; i < Ncity; ++i ) 
   {
     fscanf( fp, "%d", &n );
@@ -88,10 +86,6 @@ void TEvaluator::SetInstance( char filename[] )
   fEdgeDisOrder.Alloc( Ncity, fNearNumMax+1 );   // Large
   fNearCity.Alloc( Ncity, fNearNumMax+1 );
 
-  DisTmp = new int [ Ncity ];                  // Large
-  int city_num;
-  int min_dis;
-
   if( strcmp( fType, "EUC_2D" ) == 0 ) fWeightKind = EUC_2D;
   else if( strcmp( fType, "CEIL_2D" ) == 0 ) fWeightKind = CEIL_2D;
   else if( strcmp( fType, "ATT" ) == 0 ) fWeightKind = ATT;
@@ -99,6 +93,25 @@ void TEvaluator::SetInstance( char filename[] )
     printf( "EDGE_WEIGHT_TYPE %s is not supported (EUC_2D, CEIL_2D, ATT)\n", fType );
     exit( 1 );
   }
+
+  /* Le parcours d'origine coute O(N^2 * fNearNumMax) : plus de 400 s a 100 000 villes. La grille donne les
+     memes listes ; le parcours d'origine reste pour N <= fNearNumMax (listes incompletes, voir plus bas). */
+  if( Ncity - 1 < fNearNumMax )
+    this->BuildNearListNaive();
+  else
+    this->BuildNearListGrid();
+}
+
+
+/* Construction d'origine : pour chaque ville i, fNearNumMax fois la plus proche des villes non encore prises.
+   A distance egale, la derniere en indice (test <=). Ordre obtenu : distance croissante, puis indice
+   decroissant. Si N - 1 < fNearNumMax, les rangs en trop repetent la derniere ville trouvee (distance INT_MAX). */
+void TEvaluator::BuildNearListNaive()
+{
+  int *DisTmp = new int [ Ncity ];                  // Large
+  std::vector<int> checkedN( Ncity );   /* sur le tas : tableau de longueur variable sur la pile a l'origine */
+  int city_num = 0;
+  int min_dis;
 
   for( int i = 0; i < Ncity ; ++i )
   {
@@ -149,6 +162,97 @@ void TEvaluator::SetInstance( char filename[] )
   }
 
   delete [] DisTmp;
+}
+
+
+/* Memes listes que BuildNearListNaive (N - 1 >= fNearNumMax), par une grille. Pour la ville i : les villes a
+   distance reelle <= R ; si on en a au moins fNearNumMax, D = distance entiere (Direct) de la fNearNumMax-ieme
+   dans l'ordre (distance, indice decroissant) ; toute ville de distance entiere <= D est a distance reelle
+   <= rmax( D ) (EUC_2D : < D + 0.5 ; CEIL_2D : <= D ; ATT : <= D * sqrt(10)). Si R couvre rmax( D ) (avec une
+   marge pour les arrondis), l'ensemble est complet et son tri donne exactement la liste d'origine ; sinon on
+   recommence avec R plus grand. Les distances entieres sont celles de Direct : memes formules que l'origine. */
+void TEvaluator::BuildNearListGrid()
+{
+  const int K = fNearNumMax;
+  double xmin = x[ 0 ], xmax = x[ 0 ], ymin = y[ 0 ], ymax = y[ 0 ];
+  for( int i = 1; i < Ncity; ++i ){
+    if( x[ i ] < xmin ) xmin = x[ i ];
+    if( x[ i ] > xmax ) xmax = x[ i ];
+    if( y[ i ] < ymin ) ymin = y[ i ];
+    if( y[ i ] > ymax ) ymax = y[ i ];
+  }
+  double w = xmax - xmin, h = ymax - ymin;
+  if( w <= 0.0 ) w = 1.0;
+  if( h <= 0.0 ) h = 1.0;
+  /* environ 2 villes par case */
+  double cell = sqrt( w * h * 2.0 / Ncity );
+  if( !( cell > 0.0 ) ) cell = 1.0;
+  int gw = (int)( w / cell ) + 1, gh = (int)( h / cell ) + 1;
+  while( (long long)gw * gh > 4LL * Ncity + 16 ){ cell *= 1.5; gw = (int)( w / cell ) + 1; gh = (int)( h / cell ) + 1; }
+
+  std::vector<int> start( (size_t)gw * gh + 1, 0 ), items( Ncity );
+  std::vector<int> cx( Ncity ), cy( Ncity );
+  for( int i = 0; i < Ncity; ++i ){
+    cx[ i ] = (int)( ( x[ i ] - xmin ) / cell ); if( cx[ i ] >= gw ) cx[ i ] = gw - 1; if( cx[ i ] < 0 ) cx[ i ] = 0;
+    cy[ i ] = (int)( ( y[ i ] - ymin ) / cell ); if( cy[ i ] >= gh ) cy[ i ] = gh - 1; if( cy[ i ] < 0 ) cy[ i ] = 0;
+    ++start[ (size_t)cy[ i ] * gw + cx[ i ] + 1 ];
+  }
+  for( size_t c = 0; c < (size_t)gw * gh; ++c ) start[ c + 1 ] += start[ c ];
+  {
+    std::vector<int> pos( start.begin(), start.end() - 1 );
+    for( int i = 0; i < Ncity; ++i ) items[ pos[ (size_t)cy[ i ] * gw + cx[ i ] ]++ ] = i;
+  }
+
+  std::vector< std::pair<int,int> > cand;   /* ( distance entiere, -indice ) : tri croissant = ordre d'origine */
+  double R = cell * sqrt( ( K + 1 ) * 1.5 / ( 2.0 * 3.14159265358979 ) ) + cell;
+  for( int i = 0; i < Ncity; ++i ){
+    double r = R;
+    while( 1 ){
+      cand.clear();
+      int k = (int)( r / cell ) + 1;
+      int x0 = cx[ i ] - k, x1 = cx[ i ] + k, y0 = cy[ i ] - k, y1 = cy[ i ] + k;
+      if( x0 < 0 ) x0 = 0;
+      if( y0 < 0 ) y0 = 0;
+      if( x1 >= gw ) x1 = gw - 1;
+      if( y1 >= gh ) y1 = gh - 1;
+      double r2 = r * r;
+      for( int gy = y0; gy <= y1; ++gy )
+        for( int gx = x0; gx <= x1; ++gx ){
+          size_t c = (size_t)gy * gw + gx;
+          for( int t = start[ c ]; t < start[ c + 1 ]; ++t ){
+            int j = items[ t ];
+            if( j == i ) continue;
+            double dx = x[ i ] - x[ j ], dy = y[ i ] - y[ j ];
+            if( dx * dx + dy * dy <= r2 )
+              cand.push_back( std::make_pair( this->Direct( i, j ), -j ) );
+          }
+        }
+      bool toutCouvert = ( x0 == 0 && y0 == 0 && x1 == gw - 1 && y1 == gh - 1 && r >= ( w + h ) * 2.0 + cell );
+      if( (int)cand.size() >= K || toutCouvert ){
+        if( (int)cand.size() < K ){ r *= 2.0; continue; }   /* impossible si N - 1 >= K : par securite */
+        std::nth_element( cand.begin(), cand.begin() + ( K - 1 ), cand.end() );
+        int D = cand[ K - 1 ].first;
+        double rmax;
+        if( fWeightKind == EUC_2D ) rmax = D + 0.5;
+        else if( fWeightKind == CEIL_2D ) rmax = D;
+        else rmax = D * sqrt( 10.0 );
+        rmax = rmax * ( 1.0 + 1e-9 ) + 1e-6;
+        if( r >= rmax ){
+          std::partial_sort( cand.begin(), cand.begin() + K, cand.end() );
+          break;
+        }
+        r = rmax;
+      }
+      else
+        r *= 1.6;
+    }
+    fNearCity[ i ][ 0 ] = i;
+    fEdgeDisOrder[ i ][ 0 ] = 0;
+    for( int k = 0; k < K; ++k ){
+      fNearCity[ i ][ k + 1 ] = -cand[ k ].second;
+      fEdgeDisOrder[ i ][ k + 1 ] = cand[ k ].first;
+    }
+  }
 }
 
 
