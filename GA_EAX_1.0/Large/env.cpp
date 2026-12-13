@@ -3,6 +3,14 @@
 #endif
 
 #include <math.h> 
+#include <chrono>
+
+/* temps reel en secondes (steady_clock : pas de debordement sur des runs de plusieurs jours, contrairement a
+   clock(), qui mesure de plus le temps processeur sous Linux) */
+static double NowWallSecs()
+{
+  return std::chrono::duration<double>( std::chrono::steady_clock::now().time_since_epoch() ).count();
+}
      
 void MakeRandSol( TEvaluator* eval , TIndi& indi );
 void Make2optSol( TEvaluator* eval , TIndi& indi );
@@ -10,6 +18,8 @@ void Make2optSol( TEvaluator* eval , TIndi& indi );
 TEnvironment::TEnvironment()
 {
   fEvaluator = new TEvaluator();
+  fMaxGen = 0;
+  fTimeLimitSec = 0.0;
 }
 
 
@@ -58,6 +68,7 @@ void TEnvironment::Define()
 void TEnvironment::DoIt()
 {
   this->fTimeStart = clock();   
+  fWallStart = NowWallSecs();
 
   if( fFileNameInitPop == NULL )
     this->InitPop();                       
@@ -72,7 +83,8 @@ void TEnvironment::DoIt()
   while( 1 )
  {
     this->SetAverageBest();
-    printf( "%d: %d %lf\n", fCurNumOfGen, fBestValue, fAverageValue );
+    printf( "%d: %d %lf t=%.3f\n", fCurNumOfGen, fBestValue, fAverageValue, NowWallSecs() - fWallStart );
+    fflush( stdout );
 
     if( this->TerminationCondition() ) break;
 
@@ -104,6 +116,11 @@ void TEnvironment::Init()
 /* See Section 2.2 */
 bool TEnvironment::TerminationCondition()
 {
+  if( fTimeLimitSec > 0.0 && NowWallSecs() - fWallStart >= fTimeLimitSec )
+    return true;
+  if( fMaxGen > 0 && fCurNumOfGen >= fMaxGen )
+    return true;
+
   if ( fAverageValue - fBestValue < 0.001 )  
     return true;
 

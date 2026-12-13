@@ -59,6 +59,9 @@ public:
 
   int fNumOfPop;                         /* Number of population members (N_pop in the paper) */
   int fNumOfKids;                        /* Number of offspring solutions (N_ch in the paper) */
+  int fMaxGen;                           /* --max-gen : arret apres fMaxGen generations (0 : pas de limite) */
+  double fTimeLimitSec;                  /* --time-limit : arret apres ce temps reel par essai, initialisation
+                                            comprise (0 : pas de limite) */
   TIndi* tCurPop;                        /* Current population members */
   TIndi tBest;                           /* Best solution in the current population */
   int fCurNumOfGen;                      /* The current number of generations */
@@ -81,6 +84,7 @@ public:
   int fCurNumOfGen1;                     /* Number of generations at which Stage I is terminated */
 
   clock_t fTimeStart, fTimeInit, fTimeEnd;  /* Use them to measure the execution time */
+  double fWallStart;                     /* temps reel au debut de l'essai (secondes) */
 };
 
 

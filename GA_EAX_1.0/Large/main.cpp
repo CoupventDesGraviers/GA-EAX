@@ -9,12 +9,15 @@
 /* usage : jikken <essais> <prefixe> <N_pop> <N_ch> <instance.tsp> [population initiale] [options]
    options :
      --seed N        graine (1111 par defaut, celle du code d'origine)
+     --max-gen N     arret apres N generations
+     --time-limit S  arret apres S secondes de temps reel par essai (initialisation comprise)
+   Chaque ligne de generation donne aussi " t=" : temps reel depuis le debut de l'essai.
 */
 
 static void Usage( const char* prog )
 {
   fprintf( stderr, "usage : %s <essais> <prefixe> <N_pop> <N_ch> <instance.tsp> [population initiale] [options]\n"
-                   "options : --seed N\n", prog );
+                   "options : --seed N, --max-gen N, --time-limit S\n", prog );
   exit( 2 );
 }
 
@@ -44,6 +47,10 @@ int main( int argc, char* argv[] )
   for( int a = 6; a < argc; ++a ){
     if( strcmp( argv[a], "--seed" ) == 0 && a + 1 < argc )
       seed = atoi( argv[++a] );
+    else if( strcmp( argv[a], "--max-gen" ) == 0 && a + 1 < argc )
+      gEnv->fMaxGen = atoi( argv[++a] );
+    else if( strcmp( argv[a], "--time-limit" ) == 0 && a + 1 < argc )
+      gEnv->fTimeLimitSec = atof( argv[++a] );
     else if( strncmp( argv[a], "--", 2 ) == 0 ){
       fprintf( stderr, "option inconnue ou incomplete : %s\n", argv[a] );
       Usage( argv[0] );
