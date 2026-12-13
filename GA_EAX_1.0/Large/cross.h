@@ -1,5 +1,7 @@
 #ifndef __CROSS__
 #define __CROSS__
+#include <vector>
+#include <utility>
 
 #ifndef __RAND__
 #include "rand.h"
@@ -120,6 +122,8 @@ private:
   int *fNumOfElementINAB;    
   int (*fInEffectNode)[ 2 ]; 
   TLignes fWeight_RR; 
+  std::vector< std::pair<int,int> > fRRTouched;   /* cases de fWeight_RR ecrites au dernier SetWeight */
+  int fRRZeroN;                                     /* [0,fRRZeroN)^2 de fWeight_RR deja mis a zero une fois */
   int *fWeight_SR;  
   int *fWeight_C;   
   int *fUsedAB, fNumOfUsedAB;

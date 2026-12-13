@@ -65,6 +65,7 @@ TCross::TCross( int N )
   fNumOfElementINAB = new int [ fMaxNumOfABcycle ];
   fInEffectNode = new int [ fN ][ 2 ];
   fWeight_RR.Alloc( fMaxNumOfABcycle, fMaxNumOfABcycle );
+  fRRZeroN = 0;
   fWeight_SR = new int [ fMaxNumOfABcycle ];
   fWeight_C = new int [ fMaxNumOfABcycle ];
   fUsedAB = new int [ fN ];
@@ -1575,12 +1576,22 @@ void TCross::SetWeight( const TIndi& tPa1, const TIndi& tPa2 )
 
   // Step 3:
   assert( fNumOfABcycle < fMaxNumOfABcycle );
-  for( int s1 = 0; s1 < fNumOfABcycle; ++s1 ){
-    fWeight_C[ s1 ] = 0;
-    for( int s2 = 0; s2 < fNumOfABcycle; ++s2 ){
-      fWeight_RR[ s1 ][ s2 ] = 0;
+  /* Remise a zero de fWeight_RR sur [0,n)^2 : Nagata effacait tout le carre (n^2 cases, jusqu'a 36 millions).
+     Ici, seules les cases ecrites a l'appel precedent (fRRTouched), et, quand n depasse le plus grand n deja vu
+     (fRRZeroN), la bande neuve. Toute case de [0,n)^2 vaut donc 0, comme chez Nagata. */
+  for( size_t t = 0; t < fRRTouched.size(); ++t )
+    fWeight_RR[ fRRTouched[ t ].first ][ fRRTouched[ t ].second ] = 0;
+  fRRTouched.clear();
+  if( fNumOfABcycle > fRRZeroN ){
+    for( int s1 = 0; s1 < fNumOfABcycle; ++s1 ){
+      int s2 = ( s1 < fRRZeroN ) ? fRRZeroN : 0;
+      for( ; s2 < fNumOfABcycle; ++s2 )
+        fWeight_RR[ s1 ][ s2 ] = 0;
     }
+    fRRZeroN = fNumOfABcycle;
   }
+  for( int s1 = 0; s1 < fNumOfABcycle; ++s1 )
+    fWeight_C[ s1 ] = 0;
   
   for( int i = 0; i < fN; ++i ){
     assert( (fInEffectNode[ i ][ 0 ] == -1 && fInEffectNode[ i ][ 1 ] == -1) ||
@@ -1589,6 +1600,8 @@ void TCross::SetWeight( const TIndi& tPa1, const TIndi& tPa2 )
     if( fInEffectNode[ i ][ 0 ] != -1 && fInEffectNode[ i ][ 1 ] != -1 ){
       ++fWeight_RR[ fInEffectNode[ i ][ 0 ] ][ fInEffectNode[ i ][ 1 ] ];
       ++fWeight_RR[ fInEffectNode[ i ][ 1 ] ][ fInEffectNode[ i ][ 0 ] ];
+      fRRTouched.push_back( std::make_pair( fInEffectNode[ i ][ 0 ], fInEffectNode[ i ][ 1 ] ) );
+      fRRTouched.push_back( std::make_pair( fInEffectNode[ i ][ 1 ], fInEffectNode[ i ][ 0 ] ) );
     }
     if( fInEffectNode[ i ][ 0 ] != fInEffectNode[ i ][ 1 ] ){
       ++fWeight_C[ fInEffectNode[ i ][ 0 ] ];
