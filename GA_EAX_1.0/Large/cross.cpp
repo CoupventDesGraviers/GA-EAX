@@ -10,6 +10,12 @@ TCross::TCross( int N )
   fN = N;
   tBestTmp.Define( fN );
 
+  /* fBest_Num_E n'est affecte que par Search_Eset (Block2), mais DoIt le lit pour chaque enfant, aussi au
+     Stage I : sans initialisation, le test "2 * fBest_Num_E < fDis_AB" du Stage I dependait du contenu du tas.
+     0 : valeur que donne un tas neuf, celle des trajectoires de reference (le test est alors toujours vrai au
+     Stage I du premier essai). Les essais suivants gardent, comme avant, la derniere valeur du Stage II. */
+  fBest_Num_E = 0;
+
   near_data = new int* [ fN ];
   for ( int j = 0; j < fN; ++j ) 
     near_data[j] = new int [ 5 ];
