@@ -32,6 +32,9 @@ public:
 
   void DoIt( TIndi& tIndi );             /* Apply a local search with the 2-opt neighborhood */
   void Sub();
+  void SubRapide();                 /* --2opt-rapide : meme voisinage, sans la chasse des villes actives */
+  void ReactivateAndEnqueue();
+  bool fRapide;                  /* false : Sub() de Nagata (defaut) */
   int GetNext( int t );
   int GetPrev( int t );
   void IncrementImp( int flagRev );
@@ -68,6 +71,8 @@ private:
   int fTourLength;
 
   int *fActiveV;
+  std::vector<int> fPosAct;
+  std::vector<int> fQueue;
   std::vector<int> fInvNearList;   /* listes inverses a plat (voir SetInvNearList) */
   std::vector<int> fInvStart;
   int *fNumOfINL;     

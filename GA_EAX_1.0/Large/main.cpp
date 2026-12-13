@@ -15,6 +15,8 @@
      --start-stage2  commencer directement au Stage II (Block2), pour reprendre une population sauvegardee
      --checkpoint-interval S   toutes les S secondes : meilleur tour dans <prefixe>_Checkpoint.tour (+ .log)
      --pop-snapshot  a chaque sauvegarde, aussi la population dans <prefixe>_POP_snapshot (ancienne : .prev)
+   Options non exactes (autre trajectoire que le code de Nagata) :
+     --2opt-rapide     2-opt initial sans la chasse des villes actives (O(N^2) chez Nagata)
    Chaque ligne de generation donne aussi " t=" : temps reel depuis le debut de l'essai.
 */
 
@@ -22,7 +24,8 @@ static void Usage( const char* prog )
 {
   fprintf( stderr, "usage : %s <essais> <prefixe> <N_pop> <N_ch> <instance.tsp> [population initiale] [options]\n"
                    "options : --seed N, --max-gen N, --time-limit S, --write-pop,\n"
-                   "          --checkpoint-interval S, --pop-snapshot, --start-stage2\n", prog );
+                   "          --checkpoint-interval S, --pop-snapshot, --start-stage2,\n"
+                  "          non exactes : --2opt-rapide\n", prog );
   exit( 2 );
 }
 
@@ -63,6 +66,8 @@ int main( int argc, char* argv[] )
       gEnv->fCheckpointIntervalSec = atoll( argv[++a] );
     else if( strcmp( argv[a], "--start-stage2" ) == 0 )
       gEnv->fStartStage2 = true;
+    else if( strcmp( argv[a], "--2opt-rapide" ) == 0 )
+      gEnv->fKoptRapide = true;
     else if( strcmp( argv[a], "--pop-snapshot" ) == 0 )
       popSnapshot = true;
     else if( strncmp( argv[a], "--", 2 ) == 0 ){

@@ -19,6 +19,7 @@ TKopt::TKopt( int N )
   fT = new int [ 5 ];
 
   fActiveV = new int [ fN ];
+  fRapide = false;
   fNumOfINL = new int [ fN ];
 
   fArray = new int [ fN+2 ]; 
@@ -187,7 +188,8 @@ void TKopt::DoIt( TIndi& tIndi )
   this->TransIndiToTree( tIndi );
   //  this->CheckDetail();           // Check
   //  this->CheckValid();            // Check
-  this->Sub();
+  if( fRapide ) this->SubRapide();
+  else this->Sub();
   this->TransTreeToIndi( tIndi );
 }
 
@@ -266,6 +268,78 @@ LLL1: t1_st = Rand()%fN;
   EEE:;
     if( fT[1] == t1_st ) 
       break;
+  }
+}
+
+
+/* --2opt-rapide (non exact) : apres un echange, les villes dont fT[1..4] sont voisines (listes inverses, fT[a]
+   comprise) redeviennent actives et entrent dans l'ensemble des villes actives si elles n'y sont pas. */
+void TKopt::ReactivateAndEnqueue()
+{
+  for( int a = 1; a <= 4; ++a ){
+    for( int k = 0; k < fNumOfINL[fT[a]]; ++k ){
+      int c = fInvNearList[ fInvStart[fT[a]] + k ];
+      fActiveV[ c ] = 1;
+      if( fPosAct[ c ] < 0 ){
+        fPosAct[ c ] = (int)fQueue.size();
+        fQueue.push_back( c );
+      }
+    }
+  }
+}
+
+
+/* --2opt-rapide (non exact) : le meme 2-opt que Sub() (memes candidats, rangs 1 a 49, memes deux sens, premier
+   echange ameliorant), sans la chasse de Sub(). Sub() repart, apres chaque echange, d'une ville tiree au hasard
+   et suit le tour jusqu'a la prochaine ville active : O(N / densite des actives) par echange, O(N^2) en tout a
+   la fin de la recherche. Ici, les villes actives sont gardees dans un ensemble : apres un echange, on en tire
+   une au hasard ; apres un echec, on passe a la ville suivante du tour si elle est active (le balayage de Sub()),
+   sinon on tire. Une file FIFO (ga-eax-large) donnait des tours 1 a 2 % plus longs que Sub() ; le tirage seul,
+   0,5 a 1 % ; ce melange 0,1 a 1 % (tests/unitaires/deux_opt.cpp, rl11849 : +0,08 % sur la moyenne de la
+   population initiale). */
+void TKopt::SubRapide()
+{
+  /* ensemble des villes actives, avec tirage uniforme : fQueue = liste, fPosAct[c] = place ou -1 */
+  fPosAct.assign( fN, -1 );
+  fQueue.clear();
+  for( int c = 0; c < fN; ++c ){ fPosAct[ c ] = (int)fQueue.size(); fQueue.push_back( c ); fActiveV[ c ] = 1; }
+
+  int suivant = -1;
+  while( !fQueue.empty() ){
+    if( suivant >= 0 && fActiveV[ suivant ] ) fT[1] = suivant;
+    else{
+      int m = (int)fQueue.size();
+      int r = m <= 32768 ? Rand() % m : (int)( ( ( (unsigned)Rand() << 15 ) | (unsigned)Rand() ) % (unsigned)m );
+      fT[1] = fQueue[ r ];
+    }
+    suivant = -1;
+
+    bool echange = false;
+    for( int rev = 0; rev < 2 && !echange; ++rev ){
+      fFlagRev = rev;
+      fT[2] = rev == 0 ? this->GetPrev( fT[1] ) : this->GetNext( fT[1] );
+      int dis12 = eval->Direct( fT[1], fT[2] );
+      for( int num1 = 1; num1 < 50; ++num1 ){
+        fT[4] = eval->fNearCity[ fT[1] ][ num1 ];
+        fT[3] = rev == 0 ? this->GetPrev( fT[4] ) : this->GetNext( fT[4] );
+        int dis1 = dis12 - eval->fEdgeDisOrder[ fT[1] ][ num1 ];
+        if( dis1 <= 0 )
+          break;
+        if( dis1 + eval->Direct( fT[3], fT[4] ) - eval->Direct( fT[3], fT[2] ) > 0 ){
+          this->IncrementImp( fFlagRev );
+          this->ReactivateAndEnqueue();
+          echange = true;
+          break;
+        }
+      }
+    }
+    if( !echange ){
+      suivant = this->GetNext( fT[1] );
+      fActiveV[ fT[1] ] = 0;
+      int p = fPosAct[ fT[1] ], last = fQueue.back();
+      fQueue[ p ] = last; fPosAct[ last ] = p;
+      fQueue.pop_back(); fPosAct[ fT[1] ] = -1;
+    }
   }
 }
 

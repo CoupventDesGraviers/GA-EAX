@@ -20,6 +20,7 @@ TEnvironment::TEnvironment()
   fEvaluator = new TEvaluator();
   fPrevBestValue = 0;     /* valeur de tBest.fEvaluationValue a la construction de TIndi */
   fStartStage2 = false;
+  fKoptRapide = false;
   fMaxGen = 0;
   fTimeLimitSec = 0.0;
   fCheckpointIntervalSec = 0;
@@ -60,6 +61,7 @@ void TEnvironment::Define()
   tKopt = new TKopt( N );
   tKopt->eval = fEvaluator;
   tKopt->SetInvNearList();
+  tKopt->fRapide = fKoptRapide;
 
   fEdgeFreq.Alloc( N, fEvaluator->fNearNumMax+1 ); // Large
 }
