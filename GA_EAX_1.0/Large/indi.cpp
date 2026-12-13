@@ -2,6 +2,8 @@
 #include "indi.h"
 #endif
 
+#include <string.h>
+
 
 
 TIndi::TIndi()
@@ -15,11 +17,7 @@ TIndi::TIndi()
 
 TIndi::~TIndi()
 {
-  for ( int i = 0; i < fN; ++i ) 
-    delete[] fLink[ i ];
   delete[] fLink;
-  for ( int i = 0; i < fN; ++i )  // Large
-    delete[] fOrder[ i ];
   delete[] fOrder;
 }
 
@@ -27,26 +25,17 @@ TIndi::~TIndi()
 void TIndi::Define( int N )
 {
   fN = N;
-  
-  fLink = new int* [ fN ];
-  for( int i = 0; i < fN; ++i ) 
-    fLink[ i ] = new int [ 2 ];
-  fOrder = new int* [ fN ];        // Large
-  for( int i = 0; i < fN; ++i ) 
-    fOrder[ i ] = new int [ 2 ];
+  fLink = new int [ fN ][ 2 ];
+  fOrder = new int [ fN ][ 2 ];   // Large
 } 
 
 
 TIndi& TIndi::operator = ( const TIndi& src )
 {
+  if( this == &src ) return *this;
   fN = src.fN;
-
-  for ( int i = 0; i < fN; ++i ){ 
-    for ( int j = 0; j < 2; ++j ){ 
-      fLink[i][j] = src.fLink[i][j];
-      fOrder[i][j] = src.fOrder[i][j];  // Large
-    }
-  }
+  memcpy( fLink, src.fLink, sizeof( int ) * 2 * (size_t)fN );
+  memcpy( fOrder, src.fOrder, sizeof( int ) * 2 * (size_t)fN );   // Large
   fEvaluationValue = src.fEvaluationValue;
 
   return *this;
