@@ -233,8 +233,8 @@ void TEnvironment::PrintOn( int n, char* dstFile )
   fflush(stdout);
 
   FILE *fp;
-  char filename[ 80 ];
-  sprintf( filename, "%s_Result", dstFile );
+  char filename[ 4096 ];
+  snprintf( filename, sizeof( filename ), "%s_Result", dstFile );
   fp = fopen( filename, "a");
   
   fprintf( fp, "%d %d %d %d %d\n" , 
@@ -251,8 +251,8 @@ void TEnvironment::PrintOn( int n, char* dstFile )
 void TEnvironment::WriteBest( char* dstFile ) 
 {
   FILE *fp;
-  char filename[ 80 ];
-  sprintf( filename, "%s_BestSol", dstFile );
+  char filename[ 4096 ];
+  snprintf( filename, sizeof( filename ), "%s_BestSol", dstFile );
   fp = fopen( filename, "a");
   
   fEvaluator->WriteTo( fp, tBest );
@@ -264,8 +264,8 @@ void TEnvironment::WriteBest( char* dstFile )
 void TEnvironment::WritePop( int n, char* dstFile ) 
 {
   FILE *fp;
-  char filename[ 80 ];
-  sprintf( filename, "%s_POP_%d", dstFile, n );
+  char filename[ 4096 ];
+  snprintf( filename, sizeof( filename ), "%s_POP_%d", dstFile, n );
   fp = fopen( filename, "w");
 
   for( int s = 0; s < fNumOfPop; ++s )
