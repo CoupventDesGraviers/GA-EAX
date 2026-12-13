@@ -61,6 +61,7 @@ public:
 
   int fNumOfPop;                         /* Number of population members (N_pop in the paper) */
   int fNumOfKids;                        /* Number of offspring solutions (N_ch in the paper) */
+  bool fHilbert;                         /* --hilbert : renumerotation de Hilbert (non exact) */
   bool fKoptRapide;                        /* --2opt-rapide : 2-opt initial sans chasse (non exact) */
   bool fStartStage2;                     /* --start-stage2 : commencer au Stage II (Block2) */
   int fMaxGen;                           /* --max-gen : arret apres fMaxGen generations (0 : pas de limite) */

@@ -8,6 +8,7 @@
 
 #include <string.h>
 #include <assert.h>
+#include <vector>
 
 /* Matrice d'entiers en un seul bloc contigu, lignes de longueur fixe : m[ i ][ k ] = base[ i*stride + k ].
    S'utilise comme un int** (m[ i ][ k ], m[ i ] pointeur sur la ligne), sans tableau de pointeurs a lire. */
@@ -35,6 +36,13 @@ class TEvaluator {
   void WriteTo( FILE* fp, TIndi& indi );    
   bool ReadFrom( FILE* fp, TIndi& indi );   
   bool CheckValid( int* array, int value ); 
+
+  /* --hilbert (non exact) : villes renumerotees dans l'ordre d'une courbe de Hilbert (villes proches = indices
+     proches = memoire proche). Les fichiers (instance, population lue, tours ecrits) gardent la numerotation
+     d'origine : conversion dans ReadFrom et WriteTo (fOld[ interne ] = origine, fNew[ origine ] = interne). */
+  bool fHilbert;
+  std::vector<int> fOld, fNew;
+  void RenumberHilbert();
 
   enum { EUC_2D = 0, CEIL_2D = 1, ATT = 2 };
   char fType[ 80 ];                      // Large 

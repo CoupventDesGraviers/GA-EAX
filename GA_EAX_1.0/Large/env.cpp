@@ -21,6 +21,7 @@ TEnvironment::TEnvironment()
   fPrevBestValue = 0;     /* valeur de tBest.fEvaluationValue a la construction de TIndi */
   fStartStage2 = false;
   fKoptRapide = false;
+  fHilbert = false;
   fMaxGen = 0;
   fTimeLimitSec = 0.0;
   fCheckpointIntervalSec = 0;
@@ -43,6 +44,7 @@ TEnvironment::~TEnvironment()
 
 void TEnvironment::Define()
 {
+  fEvaluator->fHilbert = fHilbert;
   fEvaluator->SetInstance( fFileNameTSP );
   int N = fEvaluator->Ncity;
 
