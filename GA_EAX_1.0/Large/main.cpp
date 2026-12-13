@@ -4,10 +4,26 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+
+/* usage : jikken <essais> <prefixe> <N_pop> <N_ch> <instance.tsp> [population initiale] [options]
+   options :
+     --seed N        graine (1111 par defaut, celle du code d'origine)
+*/
+
+static void Usage( const char* prog )
+{
+  fprintf( stderr, "usage : %s <essais> <prefixe> <N_pop> <N_ch> <instance.tsp> [population initiale] [options]\n"
+                   "options : --seed N\n", prog );
+  exit( 2 );
+}
 
 
 int main( int argc, char* argv[] )
 {
+  if( argc < 6 )
+    Usage( argv[0] );
+
   int maxNumOfTrial;
   
   sscanf( argv[1], "%d", &maxNumOfTrial );
@@ -15,8 +31,6 @@ int main( int argc, char* argv[] )
   
   TEnvironment* gEnv = NULL;
   gEnv = new TEnvironment();
-  InitURandom();  
-  InitSort();     /* tSort restait NULL : ses methodes etaient appelees sur un pointeur nul */
 
   int d;
   sscanf( argv[3], "%d", &d );
@@ -25,8 +39,23 @@ int main( int argc, char* argv[] )
   gEnv->fNumOfKids = d;
   gEnv->fFileNameTSP = argv[5];
   gEnv->fFileNameInitPop = NULL;
-  if( argc == 7 )
-    gEnv->fFileNameInitPop = argv[6];
+
+  int seed = 1111;
+  for( int a = 6; a < argc; ++a ){
+    if( strcmp( argv[a], "--seed" ) == 0 && a + 1 < argc )
+      seed = atoi( argv[++a] );
+    else if( strncmp( argv[a], "--", 2 ) == 0 ){
+      fprintf( stderr, "option inconnue ou incomplete : %s\n", argv[a] );
+      Usage( argv[0] );
+    }
+    else if( gEnv->fFileNameInitPop == NULL )
+      gEnv->fFileNameInitPop = argv[a];
+    else
+      Usage( argv[0] );
+  }
+
+  InitURandom( seed );   /* InitURandom() du code d'origine = InitURandom( 1111 ) */
+  InitSort();     /* tSort restait NULL : ses methodes etaient appelees sur un pointeur nul */
 
   gEnv->Define();
   
