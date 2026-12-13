@@ -33,7 +33,19 @@ Options (apres les cinq arguments ; un argument qui n'est pas une option est la 
 | `--pop-snapshot` | a chaque point de controle, aussi la population dans `<prefixe>_POP_snapshot` (precedente : `.prev`) |
 | `--start-stage2` | commencer au Stage II (Block2), pour reprendre une population sauvegardee |
 
-Sans option, le programme suit exactement la trajectoire du code d'origine (voir Tests).
+Options non exactes (autre trajectoire que le code d'origine ; aucune n'est active par defaut) :
+
+| option | effet |
+|---|---|
+| `--2opt-rapide` | 2-opt de la population initiale sans la chasse des villes actives (O(N^2) chez Nagata) |
+| `--rand30` | tirages `Rand() % n` sur 30 bits quand n > 32768 (identique a Nagata en dessous) |
+| `--hilbert` | villes renumerotees selon une courbe de Hilbert (localite memoire) ; fichiers en numerotation d'origine ; implique `--rand30` |
+| `--g7` | candidats du 2-opt et premier passage du recollage : graphe des 7 plus proches voisins mutuels (ex-aequo compris) |
+| `--g7-min K` | `--g7`, villes de moins de K voisins G7 completees par leurs plus proches voisins |
+| `--graph F` | comme `--g7`, avec le graphe du fichier F (format Concorde `n m` puis `u v poids`) |
+
+Sans option, le programme suit exactement la trajectoire du code d'origine (voir Tests). Les mesures de
+chaque option sont dans les messages de commit et dans `tests/resultats/qualite.csv`.
 
 ## Tests
 
@@ -64,6 +76,41 @@ python tests/valide.py tests/instances/d1291.tsp sortie_BestSol [autres fichiers
 
 Pour chaque tour : permutation de 1..N, et longueur recalculee en Python, independamment du programme
 (EUC_2D, CEIL_2D, ATT), egale a la longueur annoncee.
+
+### Memoire non initialisee
+
+```bash
+PARA=1 tests/memoire.sh [--motifs "0x01 0xFF 0x5A"] [--instances "att532 d1291 fl1577"]
+```
+
+Recompile le programme avec `tests/memoire/remplir.cpp`, qui remplit toute memoire allouee par `new`
+d'un motif d'octets, puis lance le test de trajectoire pour chaque motif. Une trajectoire qui change avec
+le motif lit de la memoire non initialisee (c'est ainsi qu'ont ete trouves `fBest_Num_E` et la colonne
+100 de `fEdgeFreq`).
+
+### Tests unitaires
+
+```bash
+tests/unitaires/lancer.sh
+```
+
+Compile chaque `tests/unitaires/*.cpp` avec les sources du fork et le lance sur les petites instances de
+`tests/instances/` :
+- `parents_identiques` : croisement de deux parents identiques (aucun cycle AB) ;
+- `voisins` : listes de voisins par la grille identiques a la boucle d'origine (villes, ordre, distances) ;
+- `rand_ucrt` : `Rand()` en ligne identique a `rand()` de Windows (4 graines x 1e7 tirages) ;
+- `deux_opt` : tours valides, part d'optimums locaux et longueur moyenne du 2-opt initial, `Sub()` de
+  Nagata et `--2opt-rapide`.
+
+### Temps
+
+```bash
+tests/temps.sh [--instance rl11849] [--gen 300] [--pop 100] [--tours 1] EXE1 [EXE2 ...] [-- options]
+```
+
+Lance les executables l'un apres l'autre (meme charge) et donne pour chacun la lecture de l'instance,
+l'initialisation (2-opt de la population, temps de la generation 0) et la partie EAX (generations 0 a G),
+et si la trajectoire est identique a celle du premier. Les options sont passees a tous.
 
 ### Qualite (changements non exacts, et temps)
 
