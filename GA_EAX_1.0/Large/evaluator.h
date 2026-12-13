@@ -42,6 +42,10 @@ class TEvaluator {
      rangs croissants (donc distances croissantes). --g7-min K : les villes de moins de K voisins G7 sont completees
      par leurs plus proches voisins hors G7 (sans cela, usa13509 a 28 villes isolees). */
   void BuildG7( int minDeg );
+  /* --graph FICHIER (non exact) : graphe des candidats lu (format Concorde "n m" puis "u v poids", villes 0..n-1
+     en numerotation d'origine) au lieu de G7, range de la meme facon. Une arete hors des 100 plus proches voisins
+     de ses deux bouts ne se range pas en rangs : ignoree (et comptee). minDeg comme --g7-min. */
+  void LoadGraph( const char* path, int minDeg );
 
   /* --hilbert (non exact) : villes renumerotees dans l'ordre d'une courbe de Hilbert (villes proches = indices
      proches = memoire proche). Les fichiers (instance, population lue, tours ecrits) gardent la numerotation

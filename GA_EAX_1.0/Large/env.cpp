@@ -22,6 +22,7 @@ TEnvironment::TEnvironment()
   fStartStage2 = false;
   fKoptRapide = false;
   fG7Min = -1;
+  fGraphFile = NULL;
   fHilbert = false;
   fMaxGen = 0;
   fTimeLimitSec = 0.0;
@@ -47,7 +48,8 @@ void TEnvironment::Define()
 {
   fEvaluator->fHilbert = fHilbert;
   fEvaluator->SetInstance( fFileNameTSP );
-  if( fG7Min >= 0 ) fEvaluator->BuildG7( fG7Min );
+  if( fGraphFile ) fEvaluator->LoadGraph( fGraphFile, fG7Min > 0 ? fG7Min : 0 );
+  else if( fG7Min >= 0 ) fEvaluator->BuildG7( fG7Min );
   int N = fEvaluator->Ncity;
 
   fIndexForMating = new int [ fNumOfPop + 1 ];  

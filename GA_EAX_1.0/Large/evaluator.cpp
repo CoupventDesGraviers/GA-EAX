@@ -304,6 +304,54 @@ void TEvaluator::TranceLinkOrder( TIndi& indi )  // Large
 }
 
 
+void TEvaluator::LoadGraph( const char* path, int minDeg )
+{
+  FILE* fp = fopen( path, "r" );
+  if( fp == NULL ){ printf( "--graph : impossible d'ouvrir %s\n", path ); exit( 1 ); }
+  int n = 0; long long m = 0;
+  if( fscanf( fp, "%d %lld", &n, &m ) != 2 || n != Ncity ){
+    printf( "--graph : en-tete invalide ou %d villes au lieu de %d\n", n, Ncity ); exit( 1 );
+  }
+  if( minDeg > fNearNumMax ) minDeg = fNearNumMax;
+  std::vector<std::vector<int> > rangs( Ncity );
+  long long ignorees = 0, completes = 0;
+  for( long long e = 0; e < m; ++e ){
+    int a, b, w;
+    if( fscanf( fp, "%d %d %d", &a, &b, &w ) != 3 || a < 0 || a >= n || b < 0 || b >= n || a == b ){
+      printf( "--graph : arete %lld invalide\n", e ); exit( 1 );
+    }
+    int u = fHilbert ? fNew[ a ] : a, v = fHilbert ? fNew[ b ] : b;
+    if( Direct( u, v ) != w ){
+      printf( "--graph : arete %d-%d de poids %d au lieu de %d\n", a, b, w, Direct( u, v ) ); exit( 1 );
+    }
+    int ru = GetOrd( u, v ), rv = GetOrd( v, u );
+    if( ru > 0 ) rangs[ u ].push_back( ru );
+    if( rv > 0 ) rangs[ v ].push_back( rv );
+    if( ru <= 0 || rv <= 0 ) ++ignorees;
+  }
+  fclose( fp );
+  fG7Start.assign( Ncity + 1, 0 );
+  fG7Rank.clear();
+  long long demi = 0;
+  for( int u = 0; u < Ncity; ++u ){
+    std::vector<int>& r = rangs[ u ];
+    std::sort( r.begin(), r.end() );
+    r.erase( std::unique( r.begin(), r.end() ), r.end() );
+    demi += r.size();
+    for( int k = 1, q = 0; k <= fNearNumMax && (int)r.size() < minDeg; ++k ){
+      while( q < (int)r.size() && r[ q ] < k ) ++q;
+      if( q < (int)r.size() && r[ q ] == k ) continue;
+      r.insert( r.begin() + q, k ); ++completes;
+    }
+    fG7Rank.insert( fG7Rank.end(), r.begin(), r.end() );
+    fG7Start[ u+1 ] = (int)fG7Rank.size();
+  }
+  fG7 = true;
+  fprintf( stderr, "graphe %s : %lld aretes, %lld demi-aretes rangees, %lld ignorees (hors des %d plus proches"
+           " voisins), %lld candidats ajoutes (--g7-min %d)\n", path, m, demi, ignorees, fNearNumMax, completes, minDeg );
+}
+
+
 /* indice de (px, py) sur la courbe de Hilbert d'un carre n x n (n puissance de 2) ; repris de ga-eax-g7 */
 static unsigned long long HilbertIndex( unsigned int n, unsigned int px, unsigned int py )
 {
