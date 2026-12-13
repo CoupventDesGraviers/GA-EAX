@@ -15,15 +15,16 @@ TEnvironment::TEnvironment()
 
 TEnvironment::~TEnvironment()
 {
-  delete [] fIndexForMating;
-  delete [] tCurPop;
-  delete fEvaluator;
-  delete tCross;
-
   int N = fEvaluator->Ncity;
   for( int i = 0; i < N; ++i ) 
     delete [] fEdgeFreq[ i ];
   delete [] fEdgeFreq;
+
+  delete [] fIndexForMating;
+  delete [] tCurPop;
+  delete tCross;
+  delete tKopt;
+  delete fEvaluator;
 }
 
 

@@ -8,6 +8,8 @@ TEvaluator::TEvaluator()
 {
   fEdgeDisOrder = NULL;
   fNearCity = NULL;
+  x = NULL;
+  y = NULL;
   Ncity = 0;
   fNearNumMax = 100;                               // Large
 }
@@ -20,9 +22,6 @@ TEvaluator::~TEvaluator()
   for ( int i = 0; i < Ncity; ++i ) 
     delete [] fNearCity[ i ];
   delete [] fNearCity;
-  for ( int i = 0; i < Ncity; ++i ) 
-    delete [] fEdgeDisOrder[ i ];                   // Large
-  delete [] fEdgeDisOrder;
   
   delete [] x;
   delete [] y;

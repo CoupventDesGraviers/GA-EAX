@@ -37,6 +37,7 @@ int main( int argc, char* argv[] )
     gEnv->WriteBest( dstFile );  
     // gEnv->WritePop( n, dstFile );
   }
-  
+
+  delete gEnv;
   return 0;
 }

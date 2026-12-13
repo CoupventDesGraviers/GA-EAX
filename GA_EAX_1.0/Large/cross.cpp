@@ -167,12 +167,12 @@ TCross::~TCross()
   delete [] fInEffectNode;
   for( int i = 0; i < fMaxNumOfABcycle; ++i )
     delete [] fWeight_RR[ i ];
+  delete [] fWeight_RR;
   delete [] fWeight_SR;
   delete [] fWeight_C;
   delete [] fUsedAB;
   delete [] fMoved_AB;
   delete [] fABcycleInEset;
-  delete [] fNumOfElementINAB;
 
 
   for ( int j = 0; j < fN * 3 ; ++j )  // Large
