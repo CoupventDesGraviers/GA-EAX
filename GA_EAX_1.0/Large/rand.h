@@ -11,6 +11,12 @@ extern unsigned short* seed48( unsigned short seed16v[3] );   /* rand.cpp : abse
 extern double drand48( void );
 #endif
 
+/* Rand() : le rand() de la bibliotheque C de Windows (msvcrt/UCRT : x <- 214013 x + 2531011, bits 16 a 30),
+   meme suite pour une meme graine (srand), mais en ligne : l'appel a la DLL coute ~35 ns, contre ~2 ns.
+   C'est le rand() que voit le code de Nagata compile sous MinGW (la reference des tests de trajectoire). */
+extern unsigned int gRandState;
+static inline int Rand() { gRandState = gRandState * 214013u + 2531011u; return (int)( ( gRandState >> 16 ) & 0x7fff ); }
+
 extern void InitURandom( int );    
 extern void InitURandom( void );   
 

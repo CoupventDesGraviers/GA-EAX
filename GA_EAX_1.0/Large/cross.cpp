@@ -246,7 +246,7 @@ void TCross::DoIt( TIndi& tKid, TIndi& tPa2, int numOfKids, int flagP, int flagC
 	  // if( fWeight_RR[ centerAB ][ s ] > 0 && fABcycle[ s ][ 0 ] < fABcycle[ centerAB ][ 0 ] ){
 	  if( fWeight_RR[ centerAB ][ s ] > 0 && 
 	      fABcycleL[ fPosi_ABL[s] + 0 ] < fABcycleL[ fPosi_ABL[centerAB] + 0 ] ){
-	    if( rand() %2 == 0 )
+	    if( Rand() %2 == 0 )
 	      fABcycleInEset[ fNumOfABcycleInEset++ ] = s; 
 	  }
 	}
@@ -356,7 +356,7 @@ void TCross::SetABcycle( const TIndi& tPa1, const TIndi& tPa2, int flagC[ 10 ], 
     if(flag_st==1)
     {
       fPosiCurr=0;
-      r=rand()%koritsu_many;
+      r=Rand()%koritsu_many;
       st=koritsu[r];    
       check_koritsu
 [st]=fPosiCurr;
@@ -381,7 +381,7 @@ void TCross::SetABcycle( const TIndi& tPa1, const TIndi& tPa2, int flagC[ 10 ], 
 	ci=near_data[pr][fPosiCurr%2+1];
 	break;
       case 2:    
-	r=rand()%2;
+	r=Rand()%2;
 	ci=near_data[pr][fPosiCurr%2+1+2*r];
 	if(r==0) this->Swap(near_data[pr][fPosiCurr%2+1],near_data[pr][fPosiCurr%2+3]);
 	break;
@@ -480,7 +480,7 @@ void TCross::SetABcycle( const TIndi& tPa1, const TIndi& tPa2, int flagC[ 10 ], 
   while(bunki_many!=0)
   {            
     fPosiCurr=0;   
-    r=rand()%bunki_many;
+    r=Rand()%bunki_many;
     st=bunki[r];
     fRoute[fPosiCurr]=st;
     ci=st;
@@ -927,7 +927,7 @@ void TCross::MakeCompleteSol( TIndi& tKid )
     }    
     else if( a1 == -1 && nearMax == 50  )
     {       
-      int r = rand() % ( fNumOfElementInCU - 1 );
+      int r = Rand() % ( fNumOfElementInCU - 1 );
       a = fListOfCenterUnit[ r ];
       b = fListOfCenterUnit[ r+1 ];
       for( j = 0; j < fN; ++j )

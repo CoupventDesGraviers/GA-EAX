@@ -190,7 +190,7 @@ void TKopt::Sub()
   for( int t = 0; t < fN; ++t ) 
     fActiveV[ t ] = 1;
   
-LLL1: t1_st = rand()%fN;
+LLL1: t1_st = Rand()%fN;
   fT[1] = t1_st;
 
   while(1)   // t1's loop
@@ -796,7 +796,7 @@ void TKopt::CheckValid()
   for( int i = 0; i < fN; ++i )  
     fCheckN[ i ] = 0;
 
-  t_st = rand() % fN;
+  t_st = Rand() % fN;
   t_n = t_st;
   
   count = 0;
@@ -842,7 +842,7 @@ void TKopt::MakeRandSol( TIndi& indi )
 
   for( int i = 0; i < fN; ++i )
   {  
-    r = rand() % (fN-i);
+    r = Rand() % (fN-i);
     fGene[i] = fB[r];
     fB[r] = fB[fN-i-1];
   }

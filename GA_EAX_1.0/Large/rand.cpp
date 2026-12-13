@@ -3,6 +3,7 @@
 #endif
 
 TRandom* tRand = NULL;
+unsigned int gRandState = 1;     /* comme rand() sans srand */
 
 #if defined(_WIN32)
 /* drand48 / seed48 n'existent pas sous MinGW. Meme generateur que POSIX/glibc :
@@ -40,6 +41,7 @@ void InitURandom()
   seed48( seed16v );
   tRand = new TRandom();
   srand( seed );
+  gRandState = (unsigned int)seed;
 
   // srand((unsigned int)time(NULL));
 }
@@ -59,6 +61,7 @@ void InitURandom( int dd )
   seed48( seed16v );
   tRand = new TRandom();
   srand( seed );
+  gRandState = (unsigned int)seed;
 }
 
 
@@ -97,7 +100,7 @@ void TRandom::Permutation( int *array, int numOfElement, int numOfSample )
   for(j=0;j<numOfElement;j++) b[j]=0;
   for(i=0;i<numOfSample;i++)
   {  
-    r=rand()%(numOfElement-i);
+    r=Rand()%(numOfElement-i);
     k=0;
     for(j=0;j<=r;j++)
     {
