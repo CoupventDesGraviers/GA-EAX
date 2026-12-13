@@ -6,6 +6,11 @@
 #include <math.h>
 #include <time.h>
 
+#if defined(_WIN32)
+extern unsigned short* seed48( unsigned short seed16v[3] );   /* rand.cpp : absents de MinGW */
+extern double drand48( void );
+#endif
+
 extern void InitURandom( int );    
 extern void InitURandom( void );   
 

@@ -4,6 +4,28 @@
 
 TRandom* tRand = NULL;
 
+#if defined(_WIN32)
+/* drand48 / seed48 n'existent pas sous MinGW. Meme generateur que POSIX/glibc :
+   X <- (0x5DEECE66D X + 0xB) mod 2^48, drand48() = X / 2^48 (les 48 bits, comme erand48 de glibc). */
+static unsigned long long gDrand48State = 0x1234ABCD330EULL;
+
+unsigned short* seed48( unsigned short seed16v[3] )
+{
+  static unsigned short old[3];
+  old[0] = (unsigned short)( gDrand48State & 0xFFFF );
+  old[1] = (unsigned short)( ( gDrand48State >> 16 ) & 0xFFFF );
+  old[2] = (unsigned short)( ( gDrand48State >> 32 ) & 0xFFFF );
+  gDrand48State = ( (unsigned long long)seed16v[2] << 32 ) | ( (unsigned long long)seed16v[1] << 16 ) | (unsigned long long)seed16v[0];
+  return old;
+}
+
+double drand48( void )
+{
+  gDrand48State = ( 0x5DEECE66DULL * gDrand48State + 0xBULL ) & ( ( 1ULL << 48 ) - 1 );
+  return (double)gDrand48State / (double)( 1ULL << 48 );
+}
+#endif
+
 void InitURandom()
 {
   int seed;
