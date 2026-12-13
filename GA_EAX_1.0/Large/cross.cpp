@@ -357,7 +357,7 @@ void TCross::SetABcycle( const TIndi& tPa1, const TIndi& tPa2, int flagC[ 10 ], 
     if(flag_st==1)
     {
       fPosiCurr=0;
-      r=Rand()%koritsu_many;
+      r=RandMod(koritsu_many);
       st=koritsu[r];    
       check_koritsu
 [st]=fPosiCurr;
@@ -481,7 +481,7 @@ void TCross::SetABcycle( const TIndi& tPa1, const TIndi& tPa2, int flagC[ 10 ], 
   while(bunki_many!=0)
   {            
     fPosiCurr=0;   
-    r=Rand()%bunki_many;
+    r=RandMod(bunki_many);
     st=bunki[r];
     fRoute[fPosiCurr]=st;
     ci=st;
@@ -928,7 +928,7 @@ void TCross::MakeCompleteSol( TIndi& tKid )
     }    
     else if( a1 == -1 && nearMax == 50  )
     {       
-      int r = Rand() % ( fNumOfElementInCU - 1 );
+      int r = RandMod( fNumOfElementInCU - 1 );
       a = fListOfCenterUnit[ r ];
       b = fListOfCenterUnit[ r+1 ];
       for( j = 0; j < fN; ++j )

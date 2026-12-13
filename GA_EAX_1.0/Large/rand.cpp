@@ -3,6 +3,7 @@
 #endif
 
 TRandom* tRand = NULL;
+bool gRand30 = false;
 unsigned int gRandState = 1;     /* comme rand() sans srand */
 
 #if defined(_WIN32)
@@ -100,7 +101,7 @@ void TRandom::Permutation( int *array, int numOfElement, int numOfSample )
   for(j=0;j<numOfElement;j++) b[j]=0;
   for(i=0;i<numOfSample;i++)
   {  
-    r=Rand()%(numOfElement-i);
+    r=RandMod(numOfElement-i);
     k=0;
     for(j=0;j<=r;j++)
     {
