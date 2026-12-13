@@ -8,8 +8,6 @@
 
 TEvaluator::TEvaluator()
 {
-  fEdgeDisOrder = NULL;
-  fNearCity = NULL;
   fWeightKind = -1;
   x = NULL;
   y = NULL;
@@ -19,12 +17,8 @@ TEvaluator::TEvaluator()
 
 TEvaluator::~TEvaluator()
 {
-  for ( int i = 0; i < Ncity; ++i ) 
-    delete [] fEdgeDisOrder[ i ];
-  delete [] fEdgeDisOrder;
-  for ( int i = 0; i < Ncity; ++i ) 
-    delete [] fNearCity[ i ];
-  delete [] fNearCity;
+  fEdgeDisOrder.Free();
+  fNearCity.Free();
   
   delete [] x;
   delete [] y;
@@ -91,12 +85,8 @@ void TEvaluator::SetInstance( char filename[] )
   fclose(fp);
   //////////////////////////
 
-  fEdgeDisOrder = new int* [ Ncity ];         // Large
-  for( int i = 0; i < Ncity; ++i ) 
-    fEdgeDisOrder[ i ] = new int [ fNearNumMax+1 ];
-  fNearCity = new int* [ Ncity ];
-  for( int i = 0; i < Ncity; ++i ) 
-    fNearCity[ i ] = new int [ fNearNumMax+1 ];
+  fEdgeDisOrder.Alloc( Ncity, fNearNumMax+1 );   // Large
+  fNearCity.Alloc( Ncity, fNearNumMax+1 );
 
   DisTmp = new int [ Ncity ];                  // Large
   int city_num;

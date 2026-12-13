@@ -9,6 +9,17 @@
 #include <string.h>
 #include <assert.h>
 
+/* Matrice d'entiers en un seul bloc contigu, lignes de longueur fixe : m[ i ][ k ] = base[ i*stride + k ].
+   S'utilise comme un int** (m[ i ][ k ], m[ i ] pointeur sur la ligne), sans tableau de pointeurs a lire. */
+struct TLignes {
+  int* base;
+  int stride;
+  TLignes() : base( NULL ), stride( 0 ) {}
+  void Alloc( int n, int s ) { delete [] base; stride = s; base = new int [ (size_t)n * s ]; }
+  void Free() { delete [] base; base = NULL; }
+  int* operator[]( int i ) const { return base + (size_t)i * stride; }
+};
+
 class TEvaluator {
  public:
   TEvaluator();
@@ -27,8 +38,8 @@ class TEvaluator {
   char fType[ 80 ];                      // Large 
   int fWeightKind;                       /* EUC_2D, CEIL_2D ou ATT, fixe par SetInstance */
   int fNearNumMax;
-  int **fNearCity;
-  int **fEdgeDisOrder;                   // Large
+  TLignes fNearCity;                     /* [ville][rang] : rang 0 = la ville elle-meme, puis les voisins */
+  TLignes fEdgeDisOrder;                 /* [ville][rang] : distance au voisin de ce rang */
   int Ncity;
   double *x;
   double *y;
