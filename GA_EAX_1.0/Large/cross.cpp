@@ -1152,6 +1152,12 @@ void TCross::BackToPa1( TIndi& tKid )
   int aa, bb, a1, b1; 
   int jnum;
 
+  /* fSegPosiList ne sert qu'a MakeUnit, apres l'application des cycles. Chez Nagata, fNumOfSPL n'etait pas
+     remis a zero ici : les ChangeSol de BackToPa1 puis de GoToBest ajoutaient leurs positions a la suite
+     (jusqu'a ~3N entrees pour N cases), ecritures hors du tableau jamais relues mais qui ecrasaient le bloc
+     voisin du tas (detecte a la liberation sur eil51, berlin52, pr76, pr107). */
+  fNumOfSPL = 0;
+
   for( int s = fNumOfModiEdge -1; s >= 0; --s ){ 
     aa = fModiEdge[ s ][ 0 ];
     bb = fModiEdge[ s ][ 1 ];  
@@ -1203,6 +1209,12 @@ void TCross::GoToBest( TIndi& tKid )
 {
   int aa, bb, a1, b1; 
   int jnum;
+
+  /* fSegPosiList ne sert qu'a MakeUnit, apres l'application des cycles. Chez Nagata, fNumOfSPL n'etait pas
+     remis a zero ici : les ChangeSol de BackToPa1 puis de GoToBest ajoutaient leurs positions a la suite
+     (jusqu'a ~3N entrees pour N cases), ecritures hors du tableau jamais relues mais qui ecrasaient le bloc
+     voisin du tas (detecte a la liberation sur eil51, berlin52, pr76, pr107). */
+  fNumOfSPL = 0;
 
   for( int s = 0; s < fNumOfBestAppliedCycle; ++s ){
     jnum = fBestAppliedCylce[ s ];
