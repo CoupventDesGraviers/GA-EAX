@@ -53,6 +53,10 @@ complet chacune, pop 100, 30 enfants, graine 1111. Reference : le code d'origine
   sur fl1577 (0,71 %), fl3795 (0,31 %) et u1817 (0,11 %) (instances en grappes), les autres sous 0,05 %.
   linhp318 : l'optimum de `solutions` est celui du chemin hamiltonien, pas du tour (42029 = optimum de lin318).
 
+**Branche sans-g7** (sans option, meme banc, instances jusqu'a 6000 villes) : 75 / 76 trajectoires identiques
+au code d'origine ; kroB200 identique a master (le code d'origine y plante). Avec `--2opt-rapide --hilbert`,
+trajectoire identique a celle de master sur fl1577, d1291 et u1817. Tests unitaires : OK.
+
 ## Qualite (pop 100, 30 enfants, graines 1 a 3) : ecart a l'optimum et temps total
 
 | etiquette (commit, options) | rl11849 (opt 923288) | usa13509 (opt 19982859) | d18512 (opt 645238) | pla33810 (opt 66048945) |
