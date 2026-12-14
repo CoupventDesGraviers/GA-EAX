@@ -115,6 +115,19 @@ Lance les executables l'un apres l'autre (meme charge) et donne pour chacun la l
 l'initialisation (2-opt de la population, temps de la generation 0) et la partie EAX (generations 0 a G),
 et si la trajectoire est identique a celle du premier. Les options sont passees a tous.
 
+### Non-regression sur TSPLIB
+
+```bash
+tests/tsplib.sh --ref bins/c01_origine.exe --ref-autres bins/t/2da2334.exe jikken.exe [--max-n 40000] [--instances "a b"]
+```
+
+Toutes les instances EUC_2D, CEIL_2D et ATT de `D:\NewTSP\tsplib` (variable `TSPLIB`) jusqu'a `--max-n` villes :
+un essai complet, pop 100, 30 enfants, graine 1111, pour la reference et pour l'executable teste ; trajectoire
+complete comparee (lignes de generation, resultat, meilleur tour), tour valide, ecart a l'optimum. La reference
+EUC_2D est le code d'origine compile ; CEIL_2D et ATT, que le code d'origine calcule faux, se comparent a un
+autre executable (`--ref-autres`). Les runs deja faits sont gardes dans `tests/sorties/tsplib/` et ne sont pas
+relances. Jusqu'a 33810 villes : 6445 s de runs pour la reference, 4077 s pour master, soit environ 1 h avec 3 processus.
+
 ### Qualite (changements non exacts, et temps)
 
 ```bash

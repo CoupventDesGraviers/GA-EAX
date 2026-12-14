@@ -32,6 +32,27 @@ Total (lecture + init + EAX) : Stage I 76,9 s -> 49,2 s (-36 %), Stage II 77,3 s
 Les ecarts de quelques secondes entre lignes voisines sont dans le bruit (par exemple f0b69eb au Stage I) ;
 les mesures appariees de chaque message de commit sont plus fiables pour un commit isole.
 
+## Non-regression des changements a, b et c sur TSPLIB (14/12/2026)
+
+`tests/tsplib.sh` : 83 instances TSPLIB (toutes les EUC_2D, CEIL_2D et ATT de 48 a 33810 villes), un essai
+complet chacune, pop 100, 30 enfants, graine 1111. Reference : le code d'origine compile (c01_origine) pour EUC_2D,
+2da2334 (fin des corrections et de l'interface) pour CEIL_2D et ATT. Teste : master (5dbb3c2), sans option.
+
+- **82 / 83 trajectoires identiques** a la reference (generations, resultat, meilleur tour ville par ville),
+  tous les tours valides, de att48 a pla33810.
+- **kroB200** : le code d'origine plante une fois sur deux (« Assertion failed: Arg[0] > -999999999 », sort.cpp,
+  ou code 127), de facon non deterministe : il lit de la memoire non initialisee ou corrompue (fBest_Num_E,
+  colonne 100 de fEdgeFreq, debordement de fSegPosiList). Un run qui va au bout (verifie sur un) donne 120 lignes identiques a
+  celles de master. Le fork ne plante pas.
+- **Bug trouve** : debordement de fSegPosiList dans BackToPa1 / GoToBest (code de Nagata), visible a la sortie
+  sur eil51, berlin52, pr76, pr107 (code 127, tas corrompu). Corrige en 5dbb3c2, trajectoire inchangee.
+- Temps (somme des runs) : 6445 s pour la reference, 4077 s pour master (-37 %) ; sur les grandes instances :
+  rl11849 303 -> 181 s, usa13509 687 -> 404 s, brd14051 761 -> 522 s, d15112 1048 -> 665 s, d18512
+  1443 -> 991 s, pla33810 1669 -> 947 s (reference 2da2334).
+- Qualite de Nagata a pop 100 (la meme pour les deux) : optimum atteint sur 65 instances ; ecarts notables
+  sur fl1577 (0,71 %), fl3795 (0,31 %) et u1817 (0,11 %) (instances en grappes), les autres sous 0,05 %.
+  linhp318 : l'optimum de `solutions` est celui du chemin hamiltonien, pas du tour (42029 = optimum de lin318).
+
 ## Qualite (pop 100, 30 enfants, graines 1 a 3) : ecart a l'optimum et temps total
 
 | etiquette (commit, options) | rl11849 (opt 923288) | usa13509 (opt 19982859) | d18512 (opt 645238) | pla33810 (opt 66048945) |
