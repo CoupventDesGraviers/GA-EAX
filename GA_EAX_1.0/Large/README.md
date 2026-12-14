@@ -5,6 +5,12 @@ Fork de [GA-EAX](README_GA-EAX.md) (Yuichi Nagata, licence MIT, voir `LICENSE`),
 modification ; chaque commit suivant apporte une seule modification, avec dans son message ce qu'elle
 fait, pourquoi, et le test passe. Documentation d'origine : `README` (GA_EAX_1.0) et `README_GA-EAX.md`.
 
+**Branche `sans-g7`** : la branche `master` sans les options `--g7`, `--g7-min` et `--graph` (graphe des 7
+plus proches voisins mutuels). G7 n'a ete regle que sur les instances TSP Art (Mona Lisa) et regresse sur
+TSPLIB (rl11849 +0,6 a 1,1 %, usa13509 +0,1 a 0,3 %) : cette branche est la version a utiliser partout ou
+les 7 plus proches voisins ne suffisent pas. Elle garde le mode exact (sans option : trajectoire de Nagata),
+`--2opt-rapide`, `--rand30` et `--hilbert`, et recoit les memes corrections que `master`.
+
 ## Compilation
 
 ```bash
@@ -40,9 +46,6 @@ Options non exactes (autre trajectoire que le code d'origine ; aucune n'est acti
 | `--2opt-rapide` | 2-opt de la population initiale sans la chasse des villes actives (O(N^2) chez Nagata) |
 | `--rand30` | tirages `Rand() % n` sur 30 bits quand n > 32768 (identique a Nagata en dessous) |
 | `--hilbert` | villes renumerotees selon une courbe de Hilbert (localite memoire) ; fichiers en numerotation d'origine ; implique `--rand30` |
-| `--g7` | candidats du 2-opt et premier passage du recollage : graphe des 7 plus proches voisins mutuels (ex-aequo compris) |
-| `--g7-min K` | `--g7`, villes de moins de K voisins G7 completees par leurs plus proches voisins |
-| `--graph F` | comme `--g7`, avec le graphe du fichier F (format Concorde `n m` puis `u v poids`) |
 
 Sans option, le programme suit exactement la trajectoire du code d'origine (voir Tests). Les mesures de
 chaque option sont dans les messages de commit et dans `tests/resultats/qualite.csv`.
@@ -58,7 +61,7 @@ Les scripts sont en bash (Git Bash) ; `valide.py` demande Python 3 (variable `PY
 tests/trajectoire.sh jikken.exe            # compare a tests/references/nagata/
 tests/trajectoire.sh jikken.exe --maj      # reecrit les references (seulement pour un changement voulu)
 PARA=1 tests/trajectoire.sh jikken.exe     # un seul processus a la fois
-tests/trajectoire.sh jikken.exe --jeu g7 -- --option   # autre jeu de references, options passees a jikken
+tests/trajectoire.sh jikken.exe --jeu autre -- --option   # autre jeu de references, options passees a jikken
 ```
 
 Sur fl1577, pr1002, d1291, u1817 (EUC_2D), dsj1000 (CEIL_2D) et att532 (ATT) : deux essais complets,
