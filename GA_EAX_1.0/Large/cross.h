@@ -31,7 +31,7 @@ public:
   void SetParents( const TIndi& tPa1, const TIndi& tPa2,     /* Set information of the parent tours */
 		   int flagC[ 10 ], int numOfKids ); 
   void DoIt( TIndi& tKid, TIndi& tPa2, int numOfKids,        /* Main procedure of EAX */
-	     int flagP, int flagC[ 10 ], TLignes& fEdgeFreq ); 
+	     int flagC[ 10 ], TLignes& fEdgeFreq ); 
   void SetABcycle( const TIndi& parent1, const TIndi& parent2, /* Step 2 of EAX */
 		   int flagC[ 10 ], int numOfKids );
   void FormABcycle( const TIndi& tPa1, const TIndi& tPa2 );     /* Store an AB-cycle found */
@@ -56,22 +56,17 @@ public:
   int fNumOfPop;
   
 private:
-  int fFlagImp;         
   int fN;
-  int r;
   int (*near_data)[ 5 ];
   int *koritsu, *bunki, *kori_inv, *bun_inv;
   int koritsu_many,bunki_many;
-  int st,ci,pr,st_appear;
+  int st_appear;
   int *check_koritsu;
   int *fRoute;
-  int flag_st,flag_circle,pr_type;
   int *fABcycleL;         // Large
   int *fPosi_ABL;         // Large
   int fSPosi_ABL;         // Large
   int *fPermu;
-  int fEvalType;
-  int fEsetType;
   int fNumOfABcycle;
   int fPosiCurr;
   int fMaxNumOfABcycle;
@@ -93,7 +88,6 @@ private:
   int *fPosiSeg;    
   int *fNumOfElementInUnit; 
   int *fCenterUnit;         
-  int fNumOfElementInCU;    
   int *fListOfCenterUnit;   
 
   int *fGainAB;             
@@ -102,9 +96,7 @@ private:
   int fNumOfBestModiEdge;				 
   int (*fModiEdge)[ 4 ];				 
   int (*fBestModiEdge)[ 4 ];			
-  int fNumOfAppliedCycle;
   int fNumOfBestAppliedCycle;
-  int *fAppliedCylce;
   int *fBestAppliedCylce;
   // Speed Up End
 
@@ -118,12 +110,11 @@ private:
   int *fWeight_C;   
   int *fUsedAB, fNumOfUsedAB;
   int fNum_C, fNum_E;
-  int fTmax, fMaxStag;
   int *fMoved_AB;
   int fNumOfABcycleInEset;
   int *fABcycleInEset;
   int fDis_AB;     
-  int fBest_Num_C, fBest_Num_E;
+  int fBest_Num_E;
 
   int (*fABcycleLOrd)[ 2 ];           // Large
   int (*fModiEdgeOrd)[ 4 ][ 2 ];          // Large

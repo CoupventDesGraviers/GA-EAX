@@ -120,6 +120,8 @@ tests/unitaires/lancer.sh
 Compile chaque `tests/unitaires/*.cpp` avec les sources du fork et le lance sur les petites instances de
 `tests/instances/` :
 - `parents_identiques` : croisement de deux parents identiques (aucun cycle AB) ;
+- `croisement_petits` : croisements aleatoires sur 5 a 160 villes, avec gardes memoire : tour, longueur, rangs et
+  frequences de l'enfant exacts, aucune ecriture hors des tableaux ;
 - `voisins` : listes de voisins par la grille identiques a la boucle d'origine (villes, ordre, distances) ;
 - `rand_ucrt` : `Rand()` en ligne identique a `rand()` de Windows (4 graines x 1e7 tirages) ;
 - `deux_opt` : tours valides, part d'optimums locaux et longueur moyenne du 2-opt initial, `Sub()` de

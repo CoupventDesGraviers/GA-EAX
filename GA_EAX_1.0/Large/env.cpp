@@ -231,7 +231,7 @@ void TEnvironment::GenerateKids( int s )
   
   /* Note: tCurPop[fIndexForMating[s]] is replaced with a best offspring solutions in tCorss->DoIt(). 
      fEegeFreq[][] is also updated there. */
-  tCross->DoIt( tCurPop[fIndexForMating[s]], tCurPop[fIndexForMating[s+1]], fNumOfKids, 1, fFlagC, fEdgeFreq );
+  tCross->DoIt( tCurPop[fIndexForMating[s]], tCurPop[fIndexForMating[s+1]], fNumOfKids, fFlagC, fEdgeFreq );
 
   fAccumurateNumCh += tCross->fNumOfGeneratedCh;
 }

@@ -117,6 +117,8 @@ tests/unitaires/lancer.sh
 Compiles each `tests/unitaires/*.cpp` with the fork's sources and runs it on the small instances of
 `tests/instances/`:
 - `parents_identiques`: crossover of two identical parents (no AB-cycle);
+- `croisement_petits`: random crossovers on 5 to 160 cities, with memory guards: offspring tour, length, ranks and
+  edge frequencies exact, no write outside the arrays;
 - `voisins`: neighbor lists built with the grid identical to the original loop (cities, order, distances);
 - `rand_ucrt`: inline `Rand()` identical to the Windows `rand()` (4 seeds x 1e7 draws);
 - `deux_opt`: valid tours, share of local optima and mean length of the initial 2-opt, for Nagata's `Sub()` and
