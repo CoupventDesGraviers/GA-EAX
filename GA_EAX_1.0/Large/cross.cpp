@@ -8,7 +8,6 @@ TCross::TCross( int N )
   fMaxNumOfABcycle = 6000; /* Set an appropriate value (6000 usually is enough) */
 
   fN = N;
-  tBestTmp.Define( fN );
 
   /* fBest_Num_E n'est affecte que par Search_Eset (Block2), mais DoIt le lit pour chaque enfant, aussi au
      Stage I : sans initialisation, le test "2 * fBest_Num_E < fDis_AB" du Stage I dependait du contenu du tas.
@@ -35,9 +34,6 @@ TCross::TCross( int N )
   fPermu = new int [ fMaxNumOfABcycle ];
 
   fC = new int [ 2*fN+4 ];
-  fJun = new int[ fN+ 1 ];
-  fOrd1 = new int [ fN ];
-  fOrd2 = new int [ fN ];
 
   // Speed Up Start
   fOrder = new int [ fN ];
@@ -103,9 +99,6 @@ TCross::~TCross()
   delete[] fPosi_ABL;
 
   delete [] fC;
-  delete [] fJun; 
-  delete [] fOrd1; 
-  delete [] fOrd2; 
 
 
   // Speed Up Start
@@ -773,22 +766,16 @@ void TCross::ChangeSol( TIndi& tKid, int ABnum, int type )
 
 void TCross::MakeCompleteSol( TIndi& tKid )
 {
-  int j,j1,j2,j3;
-  int st,ci,pre,curr,next,a,b,c,d,aa,bb,a1,b1;
-  int city_many;
-  int remain_unit_many;
-  int ucm;
-  int unit_num;
+  int j,j1,j2;
+  int st,pre,curr,next,a,b,c,d,aa,bb,a1,b1;
   int min_unit_city; 
   int near_num;
-  int unit_many; 
   int center_un; 
   int select_un; 
   int diff,max_diff;
-  int count;     
   int nearMax;
-  int dis_ab[2], dis_ac, dis_cd, dis_bd, b_0, b_1;
-  int k_0, k_1, k_cd, k_bd;
+  int dis_ab[2], dis_ac, dis_cd, b_0, b_1;
+  int k_0, k_1, k_cd;
 
   fGainModi = 0;         
 
@@ -1263,7 +1250,7 @@ void TCross::GoToBest( TIndi& tKid )
 void TCross::IncrementEdgeFreq( TLignes& fEdgeFreq )
 {
   int j, jnum, cem;
-  int r1, r2, b1, b2;
+  int r1, r2, b1;
   int aa, bb, a1;
   int k;
   int posi;
@@ -1278,9 +1265,7 @@ void TCross::IncrementEdgeFreq( TLignes& fEdgeFreq )
     for( j = 0; j <cem/2; ++j )
     {                           
       // r1 = fABcycle[ jnum ][2+2*j]; r2 = fABcycle[ jnum ][3+2*j]; 
-      // b1 = fABcycle[ jnum ][1+2*j]; b2 = fABcycle[ jnum ][4+2*j]; 
       r1 = fABcycleL[ posi + 2+2*j ]; r2 = fABcycleL[ posi + 3+2*j ]; 
-      b1 = fABcycleL[ posi + 1+2*j ]; b2 = fABcycleL[ posi + 4+2*j ]; 
 
       // r1 - b1 add 
       // r1 - r2 remove
@@ -1354,9 +1339,9 @@ double TCross::Cal_ENT_Loss( TLignes& fEdgeFreq ) // Large Large Large
     for( j = 0; j <cem/2; ++j )
     {                           
       // r1 = fABcycle[ jnum ][2+2*j]; r2 = fABcycle[ jnum ][3+2*j];  
-      // b1 = fABcycle[ jnum ][1+2*j]; b2 = fABcycle[ jnum ][4+2*j]; 
+      // b2 = fABcycle[ jnum ][4+2*j]; 
       r1 = fABcycleL[ posi + 2+2*j]; r2 = fABcycleL[ posi + 3+2*j]; 
-      b1 = fABcycleL[ posi + 1+2*j]; b2 = fABcycleL[ posi + 4+2*j]; 
+      b2 = fABcycleL[ posi + 4+2*j]; 
 
       // r1 - b1 add   
       // r1 - r2 remove
@@ -1467,9 +1452,9 @@ double TCross::Cal_ENT_Loss( TLignes& fEdgeFreq ) // Large Large Large
     for( j = 0; j <cem/2; ++j )
     {                           
       // r1 = fABcycle[ jnum ][2+2*j]; r2 = fABcycle[ jnum ][3+2*j]; 
-      // b1 = fABcycle[ jnum ][1+2*j]; b2 = fABcycle[ jnum ][4+2*j]; 
+      // b2 = fABcycle[ jnum ][4+2*j]; 
       r1 = fABcycleL[ posi + 2+2*j ]; r2 = fABcycleL[ posi + 3+2*j ]; 
-      b1 = fABcycleL[ posi + 1+2*j ]; b2 = fABcycleL[ posi + 4+2*j ]; 
+      b2 = fABcycleL[ posi + 4+2*j ]; 
 
       k = fABcycleLOrd[ posi + 2+2*j ][ 1 ]; // fABcycleOrd[ jnum ][ 2+2*j ][ 1 ];
       if( k != -1 ) ++fEdgeFreq[ r1 ][ k ]; 	
@@ -1633,34 +1618,12 @@ void TCross::SetWeight( const TIndi& tPa1, const TIndi& tPa2 )
 }
 
 
-int TCross::Cal_C_Naive() 
-{
-  int count_C;
-  int tt;
-
-  count_C = 0;
-
-  for( int i = 0; i < fN; ++i ){
-    if( fInEffectNode[ i ][ 0 ] != -1 && fInEffectNode[ i ][ 1 ] != -1 ){
-      tt = 0;
-      if( fUsedAB[ fInEffectNode[ i ][ 0 ] ] == 1 )
-	++tt;
-      if( fUsedAB[ fInEffectNode[ i ][ 1 ] ] == 1 )
-	++tt;
-      if( tt == 1 )
-	++count_C;
-    }
-  }
-  return count_C;
-}
-
 void TCross::Search_Eset( int centerAB ) 
 {
   int nIter, stagImp;
   int delta_weight, min_delta_weight_nt;
   int flag_AddDelete, flag_AddDelete_nt;
   int selected_AB, selected_AB_nt;
-  int t_max;
   int jnum;
 
   fNum_C = 0;  // Number of C nodes in E-set
