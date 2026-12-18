@@ -2,7 +2,6 @@
 #include "env.h"
 #endif
 
-#include <math.h> 
 #include <chrono>
 
 /* temps reel en secondes (steady_clock : pas de debordement sur des runs de plusieurs jours, contrairement a
@@ -17,14 +16,17 @@ TEnvironment::TEnvironment()
 {
   fEvaluator = new TEvaluator();
   fPrevBestValue = 0;     /* valeur de tBest.fEvaluationValue a la construction de TIndi */
+  tCross = NULL;
+  tKopt = NULL;
+  tCurPop = NULL;
+  fIndexForMating = NULL;
+  fFileNameInitPop = NULL;
   fStartStage2 = false;
   fKoptRapide = false;
   fHilbert = false;
   fMaxGen = 0;
   fTimeLimitSec = 0.0;
   fCheckpointIntervalSec = 0;
-  fCheckpointFile = NULL;
-  fPopSnapshotFile = NULL;
 }
 
 
@@ -69,7 +71,6 @@ void TEnvironment::Define()
 
 void TEnvironment::DoIt()
 {
-  this->fTimeStart = clock();   
   fWallStart = NowWallSecs();
   fLastCheckpointSecs = fWallStart;
 
@@ -78,18 +79,18 @@ void TEnvironment::DoIt()
   else
     this->ReadPop( fFileNameInitPop );     
 
-  this->fTimeInit = clock();    
+  fWallInit = NowWallSecs();
 
   this->Init();
   this->GetEdgeFreq();
 
   while( 1 )
- {
+  {
     this->SetAverageBest();
     printf( "%d: %d %lf t=%.3f\n", fCurNumOfGen, fBestValue, fAverageValue, NowWallSecs() - fWallStart );
     fflush( stdout );
 
-    if( fCheckpointIntervalSec > 0 && NowWallSecs() - fLastCheckpointSecs >= (double)fCheckpointIntervalSec ){
+    if( fCheckpointIntervalSec > 0 && NowWallSecs() - fLastCheckpointSecs >= fCheckpointIntervalSec ){
       this->WriteCheckpoint();
       fLastCheckpointSecs = NowWallSecs();
     }
@@ -99,31 +100,27 @@ void TEnvironment::DoIt()
     this->SelectForMating();
 
     for( int s =0; s < fNumOfPop; ++s )
-    {
       this->GenerateKids( s );     
-      this->SelectForSurvival( s ); 
-    }
     ++fCurNumOfGen;
   }
 
   tBest = tCurPop[ fBestIndex ];   /* meilleur de la derniere generation, comme dans le code d'origine */
-  this->fTimeEnd = clock();   
+  fWallEnd = NowWallSecs();
 }
  
 /* See Section 2.2 */
 void TEnvironment::Init()
 {
-  fAccumurateNumCh = 0;
   fCurNumOfGen = 0;
   fStagBest = 0;
   fMaxStagBest = 0;
+  fCurNumOfGen1 = 0;
   fStage = 1;          /* Stage I */
-  fFlagC[ 0 ] = 4;     /* Diversity preservation: 1:Greedy, 2:--- , 3:Distance, 4:Entropy (see Section 4) */
+  fFlagC[ 0 ] = 4;     /* Diversity preservation: 1:Greedy, 4:Entropy (see Section 4) */
   fFlagC[ 1 ] = 1;     /* Eset Type: 1:Single-AB, 2:Block2 (see Section 3) */ 
   if( fStartStage2 ){  /* reprise du Stage II depuis une population sauvegardee */
     fStage = 2;
     fFlagC[ 1 ] = 2;
-    fCurNumOfGen1 = 0;
   }
 } 
 
@@ -138,32 +135,21 @@ bool TEnvironment::TerminationCondition()
   if ( fAverageValue - fBestValue < 0.001 )  
     return true;
 
-  if( fStage == 1 ) /* Stage I */      
-  {
-    if( fStagBest == int(1500/fNumOfKids) && fMaxStagBest == 0 ){ /* 1500/N_ch (See Section 2.2) */
-      fMaxStagBest =int( fCurNumOfGen / 10 );                  /* fMaxStagBest = G/10 (See Section 2.2) */
-    } 
-    else if( fMaxStagBest != 0 && fMaxStagBest <= fStagBest ){ /* Terminate Stage I (proceed to Stage II) */
-      fStagBest = 0;
-      fMaxStagBest = 0;
-      fCurNumOfGen1 = fCurNumOfGen;
-      fFlagC[ 1 ] = 2; 
-      fStage = 2;      
-    }
-    return false;
-  }
-
-  if( fStage == 2 ){ /* Stage II */
-    if( fStagBest == int(1500/fNumOfKids) && fMaxStagBest == 0 ){ /* 1500/N_ch (See Section 2.2) */
-      fMaxStagBest = int( (fCurNumOfGen - fCurNumOfGen1) / 10 ); /* fMaxStagBest = G/10 (See Section 2.2) */
-    } 
-    else if( fMaxStagBest != 0 && fMaxStagBest <= fStagBest ){ /* Terminate Stage II and GA */
+  /* 1500/N_ch, G/10 : see Section 2.2. Nagata teste fStagBest == 1500/N_ch, vrai a une seule generation : si G < 10
+     a ce moment (possible seulement a partir de 137 enfants), G/10 = 0, la limite n'etait plus jamais fixee et le run
+     pouvait ne pas finir. Jusqu'a 136 enfants, >= donne exactement la meme suite. */
+  if( fStagBest >= 1500/fNumOfKids && fMaxStagBest == 0 )
+    fMaxStagBest = ( fCurNumOfGen - fCurNumOfGen1 ) / 10; /* G/10, G : generations du Stage */
+  else if( fMaxStagBest != 0 && fMaxStagBest <= fStagBest ){
+    if( fStage == 2 )           /* Terminate Stage II and GA */
       return true;
-    }
-
-    return false;
+    fStagBest = 0;              /* Terminate Stage I (proceed to Stage II) */
+    fMaxStagBest = 0;
+    fCurNumOfGen1 = fCurNumOfGen;
+    fFlagC[ 1 ] = 2; 
+    fStage = 2;      
   }
-  return false;   /* inatteignable (fStage vaut 1 ou 2) ; sans lui, comportement indefini selon C++ */
+  return false;
 }
 
 
@@ -184,15 +170,12 @@ void TEnvironment::SetAverageBest()
   }
   
   /* Le code d'origine recopiait ici tCurPop[ fBestIndex ] dans tBest a chaque generation (O(N)). La copie
-     est faite seulement quand tBest est lu : fin de l'essai (DoIt) et points de controle. */
+     est faite une fois, a la fin de l'essai (DoIt). */
   fPrevBestValue = fBestValue;
   fAverageValue /= (double)fNumOfPop;
 
-  if( fBestValue < stockBest ){
+  if( fBestValue < stockBest )
     fStagBest = 0;
-    fBestNumOfGen = fCurNumOfGen;
-    fBestAccumeratedNumCh = fAccumurateNumCh;
-  }
   else ++fStagBest;
 }
 
@@ -214,20 +197,14 @@ void TEnvironment::SelectForMating()
   fIndexForMating[ fNumOfPop ] = fIndexForMating[ 0 ];
 }
 
-void TEnvironment::SelectForSurvival( int s )
-{
-}
-
 
 void TEnvironment::GenerateKids( int s )
 {
   tCross->SetParents( tCurPop[fIndexForMating[s]], tCurPop[fIndexForMating[s+1]], fFlagC, fNumOfKids );  
   
-  /* Note: tCurPop[fIndexForMating[s]] is replaced with a best offspring solutions in tCorss->DoIt(). 
-     fEegeFreq[][] is also updated there. */
+  /* Note: tCurPop[fIndexForMating[s]] is replaced with a best offspring solutions in tCross->DoIt(). 
+     fEdgeFreq[][] is also updated there. */
   tCross->DoIt( tCurPop[fIndexForMating[s]], tCurPop[fIndexForMating[s+1]], fNumOfKids, fFlagC, fEdgeFreq );
-
-  fAccumurateNumCh += tCross->fNumOfGeneratedCh;
 }
 
 
@@ -250,78 +227,108 @@ void TEnvironment::GetEdgeFreq()  // Large
       if( k0 != -1 ) 
 	++fEdgeFreq[ j ][ k0 ];
       if( k1 != -1 ) 
-      ++fEdgeFreq[ j ][ k1 ];
+	++fEdgeFreq[ j ][ k1 ];
     }
   }
 }
 
 
-void TEnvironment::PrintOn( int n, char* dstFile ) 
+/* Ouvre un fichier de sortie. Un echec (disque plein, fichier verrouille...) est signale ; le run continue. */
+static FILE* OuvreSortie( const std::string& name, const char* mode )
 {
-  printf( "n = %d val = %d Gen = %d Time = %d %d\n" , 
-	  n, 
-	  tBest.fEvaluationValue, 
-	  fCurNumOfGen, 
-	  (int)((double)(this->fTimeInit - this->fTimeStart)/(double)CLOCKS_PER_SEC), 
-	  (int)((double)(this->fTimeEnd - this->fTimeStart)/(double)CLOCKS_PER_SEC) );
-  fflush(stdout);
-
-  FILE *fp;
-  char filename[ 4096 ];
-  snprintf( filename, sizeof( filename ), "%s_Result", dstFile );
-  fp = fopen( filename, "a");
-  
-  fprintf( fp, "%d %d %d %d %d\n" , 
-	   n, 
-	   tBest.fEvaluationValue, 
-	   fCurNumOfGen, 
-	   (int)((double)(this->fTimeInit - this->fTimeStart)/(double)CLOCKS_PER_SEC), 
-	   (int)((double)(this->fTimeEnd - this->fTimeStart)/(double)CLOCKS_PER_SEC) );
-  
-  fclose( fp );
+  FILE* fp = fopen( name.c_str(), mode );
+  if( fp == NULL ){
+    fprintf( stderr, "cannot write %s\n", name.c_str() );
+    fflush( stderr );
+  }
+  return fp;
 }
 
 
-void TEnvironment::WriteBest( char* dstFile ) 
+/* Ferme un fichier de sortie ; rend false, et le signale, si une ecriture a echoue (disque plein...) */
+static bool FermeSortie( FILE* fp, const std::string& name )
 {
-  FILE *fp;
-  char filename[ 4096 ];
-  snprintf( filename, sizeof( filename ), "%s_BestSol", dstFile );
-  fp = fopen( filename, "a");
-  
+  bool ok = ( ferror( fp ) == 0 );
+  if( fclose( fp ) != 0 ) ok = false;
+  if( !ok ){
+    fprintf( stderr, "write FAILED: %s\n", name.c_str() );
+    fflush( stderr );
+  }
+  return ok;
+}
+
+
+void TEnvironment::PrintOn( int n, const char* dstFile ) 
+{
+  const int timeInit = (int)( fWallInit - fWallStart ), timeAll = (int)( fWallEnd - fWallStart );
+
+  printf( "n = %d val = %d Gen = %d Time = %d %d\n", n, tBest.fEvaluationValue, fCurNumOfGen, timeInit, timeAll );
+  fflush( stdout );
+
+  const std::string name = std::string( dstFile ) + "_Result";
+  FILE* fp = OuvreSortie( name, "a" );
+  if( fp == NULL ) return;
+  fprintf( fp, "%d %d %d %d %d\n", n, tBest.fEvaluationValue, fCurNumOfGen, timeInit, timeAll );
+  FermeSortie( fp, name );
+}
+
+
+void TEnvironment::WriteBest( const char* dstFile ) 
+{
+  const std::string name = std::string( dstFile ) + "_BestSol";
+  FILE* fp = OuvreSortie( name, "a" );
+  if( fp == NULL ) return;
   fEvaluator->WriteTo( fp, tBest );
-
-  fclose( fp );
+  FermeSortie( fp, name );
 }
 
 
-void TEnvironment::WritePop( int n, char* dstFile ) 
+/* Ecrit n tours dans <name>.tmp, jamais dans <name> : un arret pendant l'ecriture ne perd pas la version precedente.
+   Rend false, et le signale, si l'ecriture echoue. */
+bool TEnvironment::WriteTmp( const std::string& name, TIndi* tours, int n )
 {
-  FILE *fp;
-  char filename[ 4096 ];
-  snprintf( filename, sizeof( filename ), "%s_POP_%d", dstFile, n );
-  fp = fopen( filename, "w");
-
-  for( int s = 0; s < fNumOfPop; ++s )
-    fEvaluator->WriteTo( fp, tCurPop[ s ] );
-
-  fclose( fp );
+  const std::string tmpName = name + ".tmp";
+  FILE* fp = OuvreSortie( tmpName, "w" );
+  if( fp == NULL ) return false;
+  for( int s = 0; s < n; ++s )
+    fEvaluator->WriteTo( fp, tours[ s ] );
+  if( FermeSortie( fp, tmpName ) ) return true;
+  remove( tmpName.c_str() );
+  return false;
 }
 
 
-void TEnvironment::ReadPop( char* fileName )
+/* <name>.tmp devient <name> ; l'ancien <name> doit avoir ete supprime ou renomme (rename() n'ecrase pas sous Windows) */
+static bool RenameTmp( const std::string& name )
 {
-  FILE* fp;
+  if( rename( ( name + ".tmp" ).c_str(), name.c_str() ) == 0 ) return true;
+  fprintf( stderr, "rename FAILED: %s.tmp\n", name.c_str() );
+  fflush( stderr );
+  return false;
+}
 
-  if( ( fp = fopen( fileName, "r" ) ) == NULL ){
-    printf( "Read Error1\n"); 
+
+void TEnvironment::WritePop( int n, const char* dstFile ) 
+{
+  const std::string name = std::string( dstFile ) + "_POP_" + std::to_string( n );
+  if( !this->WriteTmp( name, tCurPop, fNumOfPop ) ) return;
+  remove( name.c_str() );
+  RenameTmp( name );
+}
+
+
+void TEnvironment::ReadPop( const char* fileName )
+{
+  FILE* fp = fopen( fileName, "r" );
+  if( fp == NULL ){
+    printf( "Cannot open %s\n", fileName ); 
     fflush( stdout );
     exit( 1 );
   }
 
   for ( int i = 0; i < fNumOfPop; ++i ){ 
     if( fEvaluator->ReadFrom( fp, tCurPop[ i ] ) == false ){
-      printf( "Read Error2\n"); 
+      printf( "%s : tour %d / %d absent or invalid\n", fileName, i+1, fNumOfPop ); 
       fflush( stdout );
       exit( 1 );
     }
@@ -331,28 +338,27 @@ void TEnvironment::ReadPop( char* fileName )
 }
 
 
-/* fCheckpointFile : dernier meilleur tour (ecrase) ; <fCheckpointFile>.log : une ligne par sauvegarde */
+/* fCheckpointFile : dernier meilleur tour (remplace) ; <fCheckpointFile>.log : une ligne par sauvegarde */
 void TEnvironment::WriteCheckpoint()
 {
-  tBest = tCurPop[ fBestIndex ];
-  FILE* fp = fopen( fCheckpointFile, "w" );
-  if( fp != NULL ){
-    fEvaluator->WriteTo( fp, tBest );
-    fclose( fp );
+  bool ok = this->WriteTmp( fCheckpointFile, &tCurPop[ fBestIndex ], 1 );
+  if( ok ){
+    remove( fCheckpointFile.c_str() );
+    ok = RenameTmp( fCheckpointFile );
   }
 
-  char logname[ 4096 ];
-  snprintf( logname, sizeof( logname ), "%s.log", fCheckpointFile );
-  FILE* lp = fopen( logname, "a" );
+  FILE* lp = OuvreSortie( fCheckpointFile + ".log", "a" );
   if( lp != NULL ){
     fprintf( lp, "elapsed=%.3fh gen=%d stage=%d best=%d avg=%.3f\n",
              ( NowWallSecs() - fWallStart ) / 3600.0, fCurNumOfGen, fStage, fBestValue, fAverageValue );
     fclose( lp );
   }
-  fprintf( stderr, "checkpoint written: %s (gen=%d best=%d)\n", fCheckpointFile, fCurNumOfGen, fBestValue );
-  fflush( stderr );
+  if( ok ){
+    fprintf( stderr, "checkpoint written: %s (gen=%d best=%d)\n", fCheckpointFile.c_str(), fCurNumOfGen, fBestValue );
+    fflush( stderr );
+  }
 
-  if( fPopSnapshotFile != NULL )
+  if( !fPopSnapshotFile.empty() )
     this->WritePopSnapshot();
 }
 
@@ -362,33 +368,13 @@ void TEnvironment::WriteCheckpoint()
    continue. */
 void TEnvironment::WritePopSnapshot()
 {
-  char tmpName[ 4096 ], prevName[ 4096 ];
-  snprintf( tmpName, sizeof( tmpName ), "%s.tmp", fPopSnapshotFile );
-  snprintf( prevName, sizeof( prevName ), "%s.prev", fPopSnapshotFile );
+  if( !this->WriteTmp( fPopSnapshotFile, tCurPop, fNumOfPop ) ) return;
 
-  FILE* fp = fopen( tmpName, "w" );
-  bool ok = ( fp != NULL );
-  if( ok ){
-    for( int s = 0; s < fNumOfPop; ++s )
-      fEvaluator->WriteTo( fp, tCurPop[ s ] );
-    ok = ( ferror( fp ) == 0 );
-    if( fclose( fp ) != 0 ) ok = false;
-  }
-  if( !ok ){
-    fprintf( stderr, "population snapshot FAILED: %s\n", tmpName );
-    fflush( stderr );
-    remove( tmpName );
-    return;
-  }
-
-  remove( prevName );
-  rename( fPopSnapshotFile, prevName );    /* echoue sans consequence a la premiere sauvegarde */
-  if( rename( tmpName, fPopSnapshotFile ) != 0 ){
-    fprintf( stderr, "population snapshot rename FAILED: %s\n", tmpName );
-    fflush( stderr );
-    return;
-  }
+  const std::string prevName = fPopSnapshotFile + ".prev";
+  remove( prevName.c_str() );
+  rename( fPopSnapshotFile.c_str(), prevName.c_str() );    /* echoue sans consequence a la premiere sauvegarde */
+  if( !RenameTmp( fPopSnapshotFile ) ) return;
   fprintf( stderr, "population snapshot written: %s (gen=%d stage=%d best=%d)\n",
-           fPopSnapshotFile, fCurNumOfGen, fStage, fBestValue );
+           fPopSnapshotFile.c_str(), fCurNumOfGen, fStage, fBestValue );
   fflush( stderr );
 }

@@ -70,7 +70,8 @@ Options non exactes (autre trajectoire que le code d'origine ; aucune n'est acti
 | `--rand30` | tirages `Rand() % n` sur 30 bits quand n > 32768 (identique a Nagata en dessous) |
 | `--hilbert` | villes renumerotees selon une courbe de Hilbert (localite memoire) ; fichiers en numerotation d'origine ; implique `--rand30` |
 
-Sans option, le programme suit exactement la trajectoire du code d'origine (voir Tests). Les mesures de
+Sans option, le programme suit exactement la trajectoire du code d'origine (voir Tests). Seule exception, a partir de
+137 enfants par generation : la regle d'arret d'origine pouvait ne jamais se declencher (run sans fin), elle est corrigee. Les mesures de
 chaque option sont dans les messages de commit et dans `tests/resultats/qualite.csv`.
 
 ## Tests
@@ -127,6 +128,7 @@ Compile chaque `tests/unitaires/*.cpp` avec les sources du fork et le lance sur 
   frequences de l'enfant exacts, aucune ecriture hors des tableaux ;
 - `voisins` : listes de voisins par la grille identiques a la boucle d'origine (villes, ordre, distances) ;
 - `segments_2opt` : echanges du 2-opt sur 2 a 400 villes, compares a un renversement fait sur un simple tableau ;
+- `sauvegardes` : population relue, sauvegarde precedente intacte si l'ecriture echoue, dossier de sortie absent ;
 - `rand_ucrt` : `Rand()` en ligne identique a `rand()` de Windows (4 graines x 1e7 tirages) ;
 - `deux_opt` : tours valides, part d'optimums locaux et longueur moyenne du 2-opt initial, `Sub()` de
   Nagata et `--2opt-rapide`.
