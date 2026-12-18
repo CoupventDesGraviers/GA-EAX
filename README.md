@@ -5,8 +5,8 @@
 > keep the search trajectory unchanged (identical on 82 of 83 TSPLIB instances, up to 33,810 cities; on the
 > last one, kroB200, the original code crashes intermittently). Non-exact speed-ups are optional and off by
 > default.
-> Documentation (in French): [GA_EAX_1.0/Large/README.md](GA_EAX_1.0/Large/README.md).
-> Measurements: [BILAN.md](GA_EAX_1.0/Large/tests/resultats/BILAN.md).
+> Documentation: [English](GA_EAX_1.0/Large/README.en.md), [French](GA_EAX_1.0/Large/README.md).
+> Measurements (in French): [BILAN.md](GA_EAX_1.0/Large/tests/resultats/BILAN.md).
 
 > [!IMPORTANT]
 > **AI disclosure.** All the changes made in this fork (code, tests, measurement scripts, documentation, commits

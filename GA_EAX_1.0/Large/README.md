@@ -1,5 +1,7 @@
 # eax-fork : GA-EAX de Nagata (version Large), modifications une par une
 
+[English version](README.en.md)
+
 Fork de [nagata-yuichi/GA-EAX](https://github.com/nagata-yuichi/GA-EAX) (Yuichi Nagata, licence MIT, voir
 [`LICENSE`](../../LICENSE)), version `Large` (distances calculees a la volee, memoire O(n·k)). L'historique part
 des commits de Nagata ; chaque commit suivant apporte une seule modification, avec dans son message ce qu'elle
