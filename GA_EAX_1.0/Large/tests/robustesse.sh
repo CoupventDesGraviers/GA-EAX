@@ -41,6 +41,8 @@ done
 run 1 "$d/p" 30 30 "$k" --max-gen 3 --write-pop; verifie "population ecrite" $? 0
 cp "$d/p_POP_0" "$d/p_POP_snapshot"; cp "$d/p_POP_0" "$d/copie"
 run 2 "$d/p" 30 30 "$k" "$d/p_POP_0" --write-pop; verifie "2 essais, population initiale = _POP_0" $? 2
+cp "$d/copie" "$d/p_POP_0.tmp"; run 2 "$d/p" 30 30 "$k" "$d/p_POP_0.tmp" --write-pop; verifie "2 essais, population initiale = _POP_0.tmp" $? 2
+rm -f "$d/p_POP_0.tmp"
 run 2 "$d/p" 30 30 "$k" "$d/p_POP_snapshot" --checkpoint-interval 1 --pop-snapshot; verifie "2 essais, population initiale = _POP_snapshot" $? 2
 run 1 "$d/p" 30 30 "$k" "$d/p_POP_snapshot" --checkpoint-interval 1 --pop-snapshot; verifie "1 essai, reprise de _POP_snapshot" $? 0
 run 2 "$d/p" 30 30 "$k" "$d/copie" --write-pop; verifie "2 essais, population initiale a part" $? 0

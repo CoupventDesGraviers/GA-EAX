@@ -73,9 +73,8 @@ int main( int argc, char* argv[] )
   OteDossier( ck + ".tmp" ); OteDossier( pop + ".tmp" );
 
   const std::string absent = base + "_dossier_absent/x";
-  env->PrintOn( 0, absent.c_str() );
-  env->WriteBest( absent.c_str() );
-  env->WritePop( 0, absent.c_str() );
+  Verifie( !env->PrintOn( 0, absent.c_str() ) && !env->WriteBest( absent.c_str() ) && !env->WritePop( 0, absent.c_str() ),
+           "dossier absent : echec signale" );
   env->fCheckpointFile = absent + "c"; env->fPopSnapshotFile = absent + "p";
   env->WriteCheckpoint();
   Verifie( true, "dossier absent : pas de plantage" );

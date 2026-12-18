@@ -42,9 +42,9 @@ on them.
 ./build.sh other.exe       # another output name
 ```
 
-Developed and tested on Windows with g++ 14.2 (MinGW-w64) and Git Bash. The exact mode reproduces the original
-code compiled on Windows: the Windows `rand()` generator is written in `rand.h`, so the sequence is the same on
-other systems (not tested).
+A C++17 compiler is required. Developed and tested on Windows with g++ 14.2 (MinGW-w64) and Git Bash. The exact
+mode reproduces the original code compiled on Windows: the Windows `rand()` generator is written in `rand.h`, so the
+sequence is the same on other systems (not tested).
 
 ## Usage
 
@@ -60,8 +60,8 @@ Options (after the five arguments; an argument that is not an option is the init
 | option | effect |
 |---|---|
 | `--seed N` | random seed (default 1111, as in the original code) |
-| `--max-gen N` | stop the trial after N generations |
-| `--time-limit S` | stop the trial after S seconds of wall-clock time (initialization included) |
+| `--max-gen N` | stop the trial after N generations (0: no limit) |
+| `--time-limit S` | stop the trial after S seconds of wall-clock time (initialization included; 0: no limit) |
 | `--write-pop` | write the final population of each trial to `<prefix>_POP_<trial>` |
 | `--checkpoint-interval S` | every S seconds: best tour to `<prefix>_Checkpoint.tour`, one line to `.log` |
 | `--pop-snapshot` | at each checkpoint, also write the population to `<prefix>_POP_snapshot` (previous one: `.prev`) |

@@ -28,6 +28,7 @@ d="$ici/sorties/temps"; mkdir -p "$d"
 for ((k = 1; k <= tours; ++k)); do
   for ((x = 0; x < ${#exes[@]}; ++x)); do
     e=${exes[$x]}; n=$(basename "$e" .exe); o="$d/${x}_${n}_$inst"   # numero : deux exe peuvent avoir le meme nom
+    rm -f "$o"_BestSol "$o"_Result
     t0=$(date +%s.%N)
     "$e" 1 "$o" $pop 30 "$ici/instances/$inst.tsp" --max-gen $gen "${opts[@]}" > "$o.log" 2> "$o.err"
     c=$?; t1=$(date +%s.%N)

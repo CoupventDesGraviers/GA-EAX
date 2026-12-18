@@ -42,9 +42,9 @@ resultats avant de vous y fier.
 ./build.sh autre.exe       # autre nom de sortie
 ```
 
-Developpe et teste sous Windows avec g++ 14.2 (MinGW-w64) et Git Bash. Le mode exact reproduit le code d'origine
-compile sous Windows : le generateur `rand()` de Windows est ecrit dans `rand.h`, la suite est donc la meme sous un
-autre systeme (non teste).
+Il faut un compilateur C++17. Developpe et teste sous Windows avec g++ 14.2 (MinGW-w64) et Git Bash. Le mode exact
+reproduit le code d'origine compile sous Windows : le generateur `rand()` de Windows est ecrit dans `rand.h`, la suite
+est donc la meme sous un autre systeme (non teste).
 
 ## Utilisation
 
@@ -60,8 +60,8 @@ Options (apres les cinq arguments ; un argument qui n'est pas une option est la 
 | option | effet |
 |---|---|
 | `--seed N` | graine (1111 par defaut, celle du code d'origine) |
-| `--max-gen N` | arret de l'essai apres N generations |
-| `--time-limit S` | arret de l'essai apres S secondes de temps reel (initialisation comprise) |
+| `--max-gen N` | arret de l'essai apres N generations (0 : pas de limite) |
+| `--time-limit S` | arret de l'essai apres S secondes de temps reel (initialisation comprise ; 0 : pas de limite) |
 | `--write-pop` | population finale de chaque essai dans `<prefixe>_POP_<essai>` |
 | `--checkpoint-interval S` | toutes les S secondes : meilleur tour dans `<prefixe>_Checkpoint.tour`, une ligne dans `.log` |
 | `--pop-snapshot` | a chaque point de controle, aussi la population dans `<prefixe>_POP_snapshot` (precedente : `.prev`) |
