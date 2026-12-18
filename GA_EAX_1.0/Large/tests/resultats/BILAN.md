@@ -36,17 +36,17 @@ les mesures appariees de chaque message de commit sont plus fiables pour un comm
 
 `tests/tsplib.sh` : 83 instances TSPLIB (toutes les EUC_2D, CEIL_2D et ATT de 48 a 33810 villes), un essai
 complet chacune, pop 100, 30 enfants, graine 1111. Reference : le code d'origine compile (c01_origine) pour EUC_2D,
-2da2334 (fin des corrections et de l'interface) pour CEIL_2D et ATT. Teste : master (5dbb3c2), sans option.
+2da2334 (fin des corrections et de l'interface) pour CEIL_2D et ATT. Teste : main (5dbb3c2), sans option.
 
 - **82 / 83 trajectoires identiques** a la reference (generations, resultat, meilleur tour ville par ville),
   tous les tours valides, de att48 a pla33810.
 - **kroB200** : le code d'origine plante une fois sur deux (« Assertion failed: Arg[0] > -999999999 », sort.cpp,
   ou code 127), de facon non deterministe : il lit de la memoire non initialisee ou corrompue (fBest_Num_E,
   colonne 100 de fEdgeFreq, debordement de fSegPosiList). Un run qui va au bout (verifie sur un) donne 120 lignes identiques a
-  celles de master. Le fork ne plante pas.
+  celles de main. Le fork ne plante pas.
 - **Bug trouve** : debordement de fSegPosiList dans BackToPa1 / GoToBest (code de Nagata), visible a la sortie
   sur eil51, berlin52, pr76, pr107 (code 127, tas corrompu). Corrige en 5dbb3c2, trajectoire inchangee.
-- Temps (somme des runs) : 6445 s pour la reference, 4077 s pour master (-37 %) ; sur les grandes instances :
+- Temps (somme des runs) : 6445 s pour la reference, 4077 s pour main (-37 %) ; sur les grandes instances :
   rl11849 303 -> 181 s, usa13509 687 -> 404 s, brd14051 761 -> 522 s, d15112 1048 -> 665 s, d18512
   1443 -> 991 s, pla33810 1669 -> 947 s (reference 2da2334).
 - Qualite de Nagata a pop 100 (la meme pour les deux) : optimum atteint sur 65 instances ; ecarts notables
@@ -54,8 +54,8 @@ complet chacune, pop 100, 30 enfants, graine 1111. Reference : le code d'origine
   linhp318 : l'optimum de `solutions` est celui du chemin hamiltonien, pas du tour (42029 = optimum de lin318).
 
 **Branche sans-g7** (sans option, meme banc, instances jusqu'a 6000 villes) : 75 / 76 trajectoires identiques
-au code d'origine ; kroB200 identique a master (le code d'origine y plante). Avec `--2opt-rapide --hilbert`,
-trajectoire identique a celle de master sur fl1577, d1291 et u1817. Tests unitaires : OK.
+au code d'origine ; kroB200 identique a main (le code d'origine y plante). Avec `--2opt-rapide --hilbert`,
+trajectoire identique a celle de main sur fl1577, d1291 et u1817. Tests unitaires : OK.
 
 ## Qualite (pop 100, 30 enfants, graines 1 a 3) : ecart a l'optimum et temps total
 

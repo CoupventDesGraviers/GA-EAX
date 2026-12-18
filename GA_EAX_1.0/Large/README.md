@@ -1,22 +1,27 @@
 # eax-fork : GA-EAX de Nagata (version Large), modifications une par une
 
-Fork de [GA-EAX](README_GA-EAX.md) (Yuichi Nagata, licence MIT, voir `LICENSE`), version `Large`
-(distances calculees a la volee, memoire O(n·k)). Le premier commit est le code d'origine sans
-modification ; chaque commit suivant apporte une seule modification, avec dans son message ce qu'elle
-fait, pourquoi, et le test passe. Documentation d'origine : `README` (GA_EAX_1.0) et `README_GA-EAX.md`.
+Fork de [nagata-yuichi/GA-EAX](https://github.com/nagata-yuichi/GA-EAX) (Yuichi Nagata, licence MIT, voir
+[`LICENSE`](../../LICENSE)), version `Large` (distances calculees a la volee, memoire O(n·k)). L'historique part
+des commits de Nagata ; chaque commit suivant apporte une seule modification, avec dans son message ce qu'elle
+fait, pourquoi, et le test passe. Documentation d'origine : [`README`](../README). La version `Normal` n'est
+pas modifiee.
 
-**Branche `sans-g7`** : la branche `master` sans les options `--g7`, `--g7-min` et `--graph` (graphe des 7
+**Branche `sans-g7`** : la branche `main` sans les options `--g7`, `--g7-min` et `--graph` (graphe des 7
 plus proches voisins mutuels). G7 n'a ete regle que sur les instances TSP Art (Mona Lisa) et regresse sur
 TSPLIB (rl11849 +0,6 a 1,1 %, usa13509 +0,1 a 0,3 %) : cette branche est la version a utiliser partout ou
 les 7 plus proches voisins ne suffisent pas. Elle garde le mode exact (sans option : trajectoire de Nagata),
-`--2opt-rapide`, `--rand30` et `--hilbert`, et recoit les memes corrections que `master`.
+`--2opt-rapide`, `--rand30` et `--hilbert`, et recoit les memes corrections que `main`.
 
 ## Compilation
 
 ```bash
-./build.sh                 # jikken.exe, g++ MinGW (/e/install/mingw64/bin/g++), -O3
+./build.sh                 # jikken.exe, g++ du PATH (ou variable CXX), -O3
 ./build.sh autre.exe       # autre nom de sortie
 ```
+
+Developpe et teste sous Windows avec g++ 14.2 (MinGW-w64) et Git Bash. Le mode exact reproduit le code d'origine
+compile sous Windows : sous un autre systeme, `rand()` donne une autre suite et les references de
+`tests/references/` ne s'appliquent pas.
 
 ## Utilisation
 
@@ -118,15 +123,15 @@ et si la trajectoire est identique a celle du premier. Les options sont passees 
 ### Non-regression sur TSPLIB
 
 ```bash
-tests/tsplib.sh --ref bins/c01_origine.exe --ref-autres bins/t/2da2334.exe jikken.exe [--max-n 40000] [--instances "a b"]
+TSPLIB=/chemin/tsplib tests/tsplib.sh --ref bins/c01_origine.exe --ref-autres bins/t/2da2334.exe jikken.exe [--max-n 40000] [--instances "a b"]
 ```
 
-Toutes les instances EUC_2D, CEIL_2D et ATT de `D:\NewTSP\tsplib` (variable `TSPLIB`) jusqu'a `--max-n` villes :
+Toutes les instances EUC_2D, CEIL_2D et ATT du dossier `$TSPLIB` (fichiers `.tsp` et fichier `solutions`) jusqu'a `--max-n` villes :
 un essai complet, pop 100, 30 enfants, graine 1111, pour la reference et pour l'executable teste ; trajectoire
 complete comparee (lignes de generation, resultat, meilleur tour), tour valide, ecart a l'optimum. La reference
-EUC_2D est le code d'origine compile ; CEIL_2D et ATT, que le code d'origine calcule faux, se comparent a un
+EUC_2D est le code d'origine compile (`fab2295`) ; CEIL_2D et ATT, que le code d'origine calcule faux, se comparent a un
 autre executable (`--ref-autres`). Les runs deja faits sont gardes dans `tests/sorties/tsplib/` et ne sont pas
-relances. Jusqu'a 33810 villes : 6445 s de runs pour la reference, 4077 s pour master, soit environ 1 h avec 3 processus.
+relances. Jusqu'a 33810 villes : 6445 s de runs pour la reference, 4077 s pour main, soit environ 1 h avec 3 processus.
 
 ### Qualite (changements non exacts, et temps)
 
@@ -140,9 +145,9 @@ Ajoute une ligne par run a `tests/resultats/qualite.csv` (longueur, ecart a l'op
 
 ### Instances
 
-`tests/instances/` : copies d'instances de `D:\NewTSP\tsplib`, normalisees au format `MOT : valeur`
+`tests/instances/` : copies d'instances de TSPLIB, normalisees au format `MOT : valeur`
 qu'attend le parseur d'origine :
 
 ```bash
-sed -E 's/^([A-Z_]+)[ \t]*:[ \t]*/\1 : /' /d/NewTSP/tsplib/X.tsp > tests/instances/X.tsp
+sed -E 's/^([A-Z_]+)[ \t]*:[ \t]*/\1 : /' $TSPLIB/X.tsp > tests/instances/X.tsp
 ```

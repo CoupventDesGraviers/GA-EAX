@@ -4,7 +4,7 @@
 # usage : tests/tsplib.sh --ref EXE_REF [--ref-autres EXE] EXE [--min-n N] [--max-n N] [--instances "a b"]
 #                         [--pop 100] [--enfants 30] [--refaire] [-- options de EXE]
 #
-# Instances : celles de TSPLIB (dossier TSPLIB, par defaut /d/NewTSP/tsplib) de type EUC_2D, CEIL_2D ou ATT,
+# Instances : celles de TSPLIB (dossier donne par la variable TSPLIB) de type EUC_2D, CEIL_2D ou ATT,
 # de --min-n (1) a --max-n (40000) villes, ou la liste --instances. Copies normalisees au format "MOT : valeur"
 # (seul lu par le code d'origine) dans tests/sorties/tsplib/inst/.
 # EXE_REF sert pour EUC_2D ; --ref-autres (par defaut EXE_REF) pour CEIL_2D et ATT, que le code d'origine
@@ -16,7 +16,7 @@
 set -u
 ici="$(cd "$(dirname "$0")" && pwd)"
 PY=${PY:-python}
-TSPLIB=${TSPLIB:-/d/NewTSP/tsplib}
+TSPLIB=${TSPLIB:?dossier des fichiers .tsp et du fichier solutions de TSPLIB}
 abs() { echo "$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"; }
 ref=; refa=; exe=; minn=1; maxn=40000; liste=; pop=100; enf=30; refaire=0; opts=()
 while [ $# -gt 0 ]; do

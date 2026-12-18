@@ -1,4 +1,13 @@
 # GA-EAX
+
+> **About this fork.** Fork of [nagata-yuichi/GA-EAX](https://github.com/nagata-yuichi/GA-EAX). Only
+> `GA_EAX_1.0/Large` is modified, one change per commit: bug fixes, command-line options, and speed-ups that
+> keep the search trajectory unchanged (identical on 82 of 83 TSPLIB instances, up to 33,810 cities; on the
+> last one, kroB200, the original code crashes intermittently). Non-exact speed-ups are optional and off by
+> default.
+> Documentation (in French): [GA_EAX_1.0/Large/README.md](GA_EAX_1.0/Large/README.md).
+> Measurements: [BILAN.md](GA_EAX_1.0/Large/tests/resultats/BILAN.md).
+
 A genetic algorithm using Edge Assembly Crossover for the traveling salesman problem.
 
 This repository contains the C++ code for the following paper: <br>
