@@ -6,7 +6,7 @@
 #include "rand.h"
 #endif
 
-#ifndef __Sort__
+#ifndef __SORT__
 #include "sort.h"
 #endif
 
@@ -31,23 +31,23 @@ public:
   void TransTreeToIndi( TIndi& indi );
 
   void DoIt( TIndi& tIndi );             /* Apply a local search with the 2-opt neighborhood */
+  bool FindExchange();              /* premier echange ameliorant partant de fT[1] */
   void Sub();
   void SubRapide();                 /* --2opt-rapide : meme voisinage, sans la chasse des villes actives */
   void ReactivateAndEnqueue();
   bool fRapide;                  /* false : Sub() de Nagata (defaut) */
   int GetNext( int t );
   int GetPrev( int t );
-  void IncrementImp( int flagRev );
+  void IncrementImp();              /* applique l'echange fT[1..4], fFlagRev */
   void CombineSeg( int segL, int segS );
 
-  void CheckDetail();
+  void CheckDetail();               /* controles de la structure : tests/unitaires/segments_2opt.cpp */
   void CheckValid();
 
   void Swap(int &a,int &b);
-  int Turn( int &orient );
+  int Turn( int orient );
 
   void MakeRandSol( TIndi& indi );      /* Set a random tour */
-
 
   TEvaluator* eval;
 
@@ -66,9 +66,8 @@ private:
   int *fSizeSeg;   
   int (*fCitySeg)[ 2 ];  
 
-  int *fT;
+  int fT[ 5 ];
   int fFlagRev;  
-  int fTourLength;
 
   int *fActiveV;
   std::vector<int> fPosAct;
@@ -78,7 +77,6 @@ private:
   int *fNumOfINL;     
   
   int *fArray;
-  int *fCheckN;
   int *fGene;
   int *fB;
 };

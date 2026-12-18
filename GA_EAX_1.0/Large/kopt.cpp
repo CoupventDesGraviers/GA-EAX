@@ -16,14 +16,11 @@ TKopt::TKopt( int N )
   fSizeSeg = new int [ fN ];
   fCitySeg = new int [ fN ][ 2 ];
 
-  fT = new int [ 5 ];
-
   fActiveV = new int [ fN ];
   fRapide = false;
   fNumOfINL = new int [ fN ];
 
   fArray = new int [ fN+2 ]; 
-  fCheckN = new int [ fN ];
   fB = new int [ fN ];
   fGene = new int [ fN ];
 }
@@ -31,22 +28,16 @@ TKopt::TKopt( int N )
 TKopt::~TKopt()
 {
   delete [] fLink;
-
   delete [] fLinkSeg;
-
   delete [] fCitySeg;
-
-
   delete [] fOrdCity;
   delete [] fOrdSeg;
   delete [] fSegCity;
   delete [] fOrient;
   delete [] fSizeSeg;
-  delete [] fT;
   delete [] fActiveV;
   delete [] fNumOfINL;
   delete [] fArray;
-  delete [] fCheckN;
   delete [] fB;
   delete [] fGene;
 }
@@ -59,13 +50,17 @@ void TKopt::SetInvNearList()
 {
   assert( eval->fNearNumMax >= 50 ); 
 
+  /* moins de 50 villes : les rangs a partir de fN repetent la derniere ville trouvee ; une ville isolee pouvait
+     ainsi depasser 500 entrees et perdre de vraies voisines */
+  const int rangs = fN < 50 ? fN : 50;
   int c;
   for( int i = 0; i < fN; ++i ) 
     fNumOfINL[ i ] = 0;
 
   for( int i = 0; i < fN; ++i )
-    for( int k = 0; k < 50; ++k )
+    for( int k = 0; k < rangs; ++k )
       ++fNumOfINL[ eval->fNearCity[i][k] ];
+
   fInvStart.assign( fN + 1, 0 );
   for( int i = 0; i < fN; ++i ){
     for( ; fNumOfINL[ i ] > 500; --fNumOfINL[ i ] ){   /* un message par entree ignoree, comme Nagata */
@@ -78,7 +73,7 @@ void TKopt::SetInvNearList()
   fInvNearList.assign( fInvStart[ fN ], 0 );
 
   for( int i = 0; i < fN; ++i ){ 
-    for( int k = 0; k < 50; ++k ){ 
+    for( int k = 0; k < rangs; ++k ){ 
       c = eval->fNearCity[i][k];
       if( fNumOfINL[c] < fInvStart[ c + 1 ] - fInvStart[ c ] )
 	fInvNearList[ fInvStart[ c ] + fNumOfINL[c]++ ] = i;  
@@ -87,11 +82,16 @@ void TKopt::SetInvNearList()
 }
 
 
+/* indi doit etre oriente : fLink[ v ][ 1 ] = ville suivante, partout (c'est le cas apres MakeRandSol et
+   TransTreeToIndi, pas apres un croisement). */
 void TKopt::TransIndiToTree( TIndi& indi )
 {
   int num;
   int size;
-  int orient;
+  const int orient = 1;
+  /* Villes par segment, en plus de la premiere et de la derniere. 4 villes : 0, pour avoir deux segments
+     (IncrementImp suppose que les deux bouts d'un segment ne se suivent pas dans le tour). */
+  const int milieu = fN <= 4 ? 0 : (int)sqrt( fN )-1;
 
   fArray[1] = 0; 
   for( int i = 2; i <= fN; ++i )
@@ -103,7 +103,6 @@ void TKopt::TransIndiToTree( TIndi& indi )
   fNumOfSeg = 0;
 
   while(1){
-    orient = 1;
     size = 0;
 
     fOrient[ fNumOfSeg ] = orient;
@@ -113,11 +112,11 @@ void TKopt::TransIndiToTree( TIndi& indi )
     fLink[ fArray[ num ] ][ 1 ] = fArray[ num+1 ];
     fOrdCity[ fArray[ num ] ] = size;
     fSegCity[ fArray[ num ] ] = fNumOfSeg;
-    fCitySeg[ fNumOfSeg ][ this->Turn(orient) ] = fArray[ num ];
+    fCitySeg[ fNumOfSeg ][ 1-orient ] = fArray[ num ];
     ++num;
     ++size;
 
-    for( int i = 0; i < (int)sqrt( fN )-1; ++i )
+    for( int i = 0; i < milieu; ++i )
     {
       if( num == fN )
 	break;
@@ -154,16 +153,11 @@ void TKopt::TransIndiToTree( TIndi& indi )
   }
 
 
-  for( int s = 1; s < fNumOfSeg-1; ++s ){
-    fLinkSeg[ s ][ 0 ] = s-1;
-    fLinkSeg[ s ][ 1 ] = s+1;
+  for( int s = 0; s < fNumOfSeg; ++s ){
+    fLinkSeg[ s ][ 0 ] = s > 0 ? s-1 : fNumOfSeg-1;
+    fLinkSeg[ s ][ 1 ] = s < fNumOfSeg-1 ? s+1 : 0;
   }
-  fLinkSeg[ 0 ][ 0 ] = fNumOfSeg-1;
-  fLinkSeg[ 0 ][ 1 ] = 1;
-  fLinkSeg[ fNumOfSeg-1 ][ 0 ] = fNumOfSeg-2;
-  fLinkSeg[ fNumOfSeg-1 ][ 1 ] = 0;
 
-  fTourLength = indi.fEvaluationValue;
   fFixNumOfSeg = fNumOfSeg;
 }
 
@@ -186,88 +180,81 @@ void TKopt::TransTreeToIndi( TIndi& indi )
 void TKopt::DoIt( TIndi& tIndi )
 { 
   this->TransIndiToTree( tIndi );
-  //  this->CheckDetail();           // Check
-  //  this->CheckValid();            // Check
   if( fRapide ) this->SubRapide();
   else this->Sub();
   this->TransTreeToIndi( tIndi );
 }
 
 
+/* Premier echange ameliorant qui part de fT[1], d'abord avec la ville precedente (fFlagRev = 0), puis avec la
+   suivante (1). Rend true et laisse l'echange dans fT[1..4] et fFlagRev, pour IncrementImp. */
+bool TKopt::FindExchange()
+{
+  const int t1 = fT[1];
+  for( int rev = 0; rev < 2; ++rev )
+  {
+    fFlagRev = rev;
+    const int t2 = rev == 0 ? this->GetPrev( t1 ) : this->GetNext( t1 );
+    const int dis12 = eval->Direct( t1, t2 );
+    for( int num1 = 1; num1 < 50; ++num1 )
+    {
+      const int dis1 = dis12 - eval->fEdgeDisOrder[ t1 ][ num1 ];  /* = Direct( t1, t4 ), deja calcule */
+      if( dis1 <= 0 )
+	break;
+
+      const int t4 = eval->fNearCity[ t1 ][ num1 ]; 
+      const int t3 = rev == 0 ? this->GetPrev( t4 ) : this->GetNext( t4 );
+      if( dis1 + eval->Direct( t3, t4 ) - eval->Direct( t3, t2 ) > 0 ){  // Large
+	fT[2] = t2; fT[3] = t3; fT[4] = t4;
+	return true;
+      }
+    }
+  }
+  return false;
+}
+
+
 void TKopt::Sub()
 {
-  int t1_st; 
-  int t_next;
-  int dis1, dis2, dis12;
-  
   for( int t = 0; t < fN; ++t ) 
     fActiveV[ t ] = 1;
   
-LLL1: t1_st = RandMod(fN);
-  fT[1] = t1_st;
+  int t1_st = RandMod(fN);
+  int t1 = t1_st;
 
   while(1)   // t1's loop
   {
-    fT[1] = this->GetNext( fT[1] );
-    if( fActiveV[ fT[1] ] == 0 )
-      goto EEE;
-    
-    ////
-    fFlagRev = 0;
-    fT[2] = this->GetPrev( fT[1] );
-    dis12 = eval->Direct( fT[1], fT[2] );  /* invariant de la boucle */
-    for( int num1 = 1; num1 < 50; ++num1 )
-    {
-      fT[4] = eval->fNearCity[ fT[1] ][ num1 ]; 
-      fT[3] = this->GetPrev( fT[4] );
-      dis1 = dis12 - eval->fEdgeDisOrder[ fT[1] ][ num1 ];  /* = Direct( fT[1], fT[4] ), deja calcule */
-
-      if( dis1 > 0 ){
-	dis2 = dis1 + eval->Direct( fT[3], fT[4] ) - eval->Direct( fT[3], fT[2] );  // Large
- 
-	if( dis2 > 0 ){
-	  this->IncrementImp( fFlagRev );
-
-	  for( int a = 1; a <= 4; ++a )
-	    for( int k = 0; k < fNumOfINL[fT[a]]; ++k )
-	      fActiveV[ fInvNearList[ fInvStart[fT[a]] + k ] ] = 1;
-	  
-	  goto LLL1;
-	}
+    /* Ville active suivante, ou retour a t1_st. Meme suite que GetNext, mais le segment et son sens ne sont relus
+       qu'au changement de segment : c'est la boucle la plus chaude de l'initialisation. */
+    int seg = fSegCity[ t1 ], orient = fOrient[ seg ];
+    do{
+      t1 = fLink[ t1 ][ orient ];
+      if( t1 == -1 ){
+	seg = fLinkSeg[ seg ][ orient ];
+	orient = fOrient[ seg ];
+	t1 = fCitySeg[ seg ][ this->Turn( orient ) ];
       }
-      else break;
-    }
-
-    ////
-    fFlagRev = 1;
-    fT[2] = this->GetNext( fT[1] );
-    dis12 = eval->Direct( fT[1], fT[2] );  /* invariant de la boucle */
-    for( int num1 = 1; num1 < 50; ++num1 )
-    {
-      fT[4] = eval->fNearCity[ fT[1] ][ num1 ]; 
-      fT[3] = this->GetNext( fT[4] );
-      dis1 = dis12 - eval->fEdgeDisOrder[ fT[1] ][ num1 ];  /* = Direct( fT[1], fT[4] ), deja calcule */
-
-      if( dis1 > 0 ){
-	dis2 = dis1 + eval->Direct( fT[3], fT[4] ) - eval->Direct( fT[3], fT[2] );  // Large
- 
-	if( dis2 > 0 ){
-	  this->IncrementImp( fFlagRev );
-	  
-	  for( int a = 1; a <= 4; ++a )
-	    for( int k = 0; k < fNumOfINL[fT[a]]; ++k )
-	      fActiveV[ fInvNearList[ fInvStart[fT[a]] + k ] ] = 1;
-
-	  goto LLL1;
-	}
-      }
-      else break;
-    }
-
-    fActiveV[ fT[1] ] = 0;
-  EEE:;
-    if( fT[1] == t1_st ) 
+    } while( fActiveV[ t1 ] == 0 && t1 != t1_st );
+    if( fActiveV[ t1 ] == 0 )
       break;
+
+    fT[1] = t1;
+    if( this->FindExchange() )
+    {
+      this->IncrementImp();
+      for( int a = 1; a <= 4; ++a )
+	for( int k = 0; k < fNumOfINL[fT[a]]; ++k )
+	  fActiveV[ fInvNearList[ fInvStart[fT[a]] + k ] ] = 1;
+
+      t1_st = RandMod(fN);
+      t1 = t1_st;
+    }
+    else
+    {
+      fActiveV[ t1 ] = 0;
+      if( t1 == t1_st ) 
+	break;
+    }
   }
 }
 
@@ -314,26 +301,11 @@ void TKopt::SubRapide()
     }
     suivant = -1;
 
-    bool echange = false;
-    for( int rev = 0; rev < 2 && !echange; ++rev ){
-      fFlagRev = rev;
-      fT[2] = rev == 0 ? this->GetPrev( fT[1] ) : this->GetNext( fT[1] );
-      int dis12 = eval->Direct( fT[1], fT[2] );
-      for( int num1 = 1; num1 < 50; ++num1 ){
-        fT[4] = eval->fNearCity[ fT[1] ][ num1 ];
-        fT[3] = rev == 0 ? this->GetPrev( fT[4] ) : this->GetNext( fT[4] );
-        int dis1 = dis12 - eval->fEdgeDisOrder[ fT[1] ][ num1 ];
-        if( dis1 <= 0 )
-          break;
-        if( dis1 + eval->Direct( fT[3], fT[4] ) - eval->Direct( fT[3], fT[2] ) > 0 ){
-          this->IncrementImp( fFlagRev );
-          this->ReactivateAndEnqueue();
-          echange = true;
-          break;
-        }
-      }
+    if( this->FindExchange() ){
+      this->IncrementImp();
+      this->ReactivateAndEnqueue();
     }
-    if( !echange ){
+    else{
       suivant = this->GetNext( fT[1] );
       fActiveV[ fT[1] ] = 0;
       int p = fPosAct[ fT[1] ], last = fQueue.back();
@@ -385,18 +357,13 @@ void TKopt::Swap(int &a,int &b)
   b=s;
 }
 
-int TKopt::Turn( int &orient )
+int TKopt::Turn( int orient )
 {
   assert( orient == 0 || orient == 1 );
-  if( orient == 0 )
-    return 1;
-  else if( orient == 1 )
-    return 0;
-  else 
-    assert( 1 == 2 );
+  return 1 - orient;
 }
 
-void TKopt::IncrementImp( int flagRev )
+void TKopt::IncrementImp()
 {
   int t1_s, t1_e, t2_s, t2_e;
   int seg_t1_s, seg_t1_e, seg_t2_s, seg_t2_e;
@@ -421,7 +388,7 @@ void TKopt::IncrementImp( int flagRev )
     t2_s = fT[4];
     t2_e = fT[2];
   }
-  else if( fFlagRev == 1 ){
+  else{
     t1_s = fT[2];
     t1_e = fT[4];
     t2_s = fT[3];
@@ -477,8 +444,6 @@ void TKopt::IncrementImp( int flagRev )
     fLink[t1_s][orient_t1_s] = t2_s;
     fLink[t1_e][Turn(orient_t1_s)] = t2_e;
 
-    //    this->CheckDetail();              // Check
-    //    this->CheckValid();               // Check
     return;
   }
   //////////////////// Type1 ///////////////////////
@@ -527,8 +492,6 @@ void TKopt::IncrementImp( int flagRev )
       fLinkSeg[ seg_t1_s ][ orient_t1_s ] = seg_t2_s;
       fLinkSeg[ seg_t1_s ][ Turn(orient_t1_s) ] = seg_t2_e;
 
-      //      this->CheckDetail();              // Check
-      //      this->CheckValid();               // Check
       return;
     }
     
@@ -554,8 +517,6 @@ void TKopt::IncrementImp( int flagRev )
       fLink[t1_e][Turn(orient_t2_e)] = t2_e;
       fCitySeg[seg_t2_e][orient_t2_e] = t1_s;
 
-      //      this->CheckDetail();              // Check
-      //      this->CheckValid();               // Check
 
       return;
     }
@@ -582,8 +543,6 @@ void TKopt::IncrementImp( int flagRev )
       fLink[t1_s][orient_t2_s] = t2_s;
       fCitySeg[seg_t2_s][Turn(orient_t2_s)] = t1_e;
 
-      //      this->CheckDetail();              // Check
-      //      this->CheckValid();               // Check
 
       return;
     }
@@ -712,8 +671,6 @@ void TKopt::IncrementImp( int flagRev )
       break;
   }
 
-  // this->CheckDetail();              // Check
-  // this->CheckValid();               // Check
   return;
 }
 
@@ -721,9 +678,9 @@ void TKopt::IncrementImp( int flagRev )
 void TKopt::CombineSeg( int segL, int segS )
 {
   int seg;
-  int t_s, t_e, direction; t_s = 0; t_e = 0; direction = 0;
-  int ord; ord = 0;
-  int increment; increment = 0;
+  int t_s, t_e, direction;
+  int ord;
+  int increment;
   int curr, next;
 
   if( fLinkSeg[segL][fOrient[segL]] == segS ){ 
@@ -748,7 +705,8 @@ void TKopt::CombineSeg( int segL, int segS )
     else 
       increment = -1;
   }
-  else if( fLinkSeg[segL][Turn(fOrient[segL])] == segS ){ 
+  else{
+    assert( fLinkSeg[segL][Turn(fOrient[segL])] == segS );
     fLink[fCitySeg[segL][Turn(fOrient[segL])]][Turn(fOrient[segL])] = 
     fCitySeg[segS][fOrient[segS]]; 
 
@@ -800,8 +758,6 @@ void TKopt::CheckDetail()
   int orient;
   int curr;
 
-  seg = 0;
-
   for( int s = 0; s < fNumOfSeg; ++s ){
 
     seg = s;
@@ -841,7 +797,6 @@ void TKopt::CheckDetail()
   for( t = 0; t < fN; ++t )
   {
     seg = fSegCity[ t ];
-    orient = fOrient[ seg ];
     t_s = fCitySeg[ seg ][ 0 ]; 
     t_e = fCitySeg[ seg ][ 1 ]; 
 
@@ -873,54 +828,30 @@ void TKopt::CheckDetail()
 
 void TKopt::CheckValid()
 {
-  int t_st, t_c, t_n, st;
-  int count;
-  int seg, orient;
-  int Invalid = 0;
+  std::vector<int> vu( fN, 0 );
+  int t = 0;
 
-  for( int i = 0; i < fN; ++i )  
-    fCheckN[ i ] = 0;
-
-  t_st = RandMod( fN );
-  t_n = t_st;
-  
-  count = 0;
-  while(1)
-  {
-    t_c = t_n;
-    fCheckN[ t_c ] = 1;
-    ++count;
-
-    seg = fSegCity[ t_c ];
-    orient = fOrient[ seg ];
-
-    t_n = this->GetNext( t_c );
-
-    if( t_n == t_st )
-      break;
-
-    if( count == fN+1 ){
-      Invalid = 1;
-      break;
-    }
+  for( int count = 0; count < fN; ++count ){
+    if( vu[ t ] != 0 ) break;
+    vu[ t ] = 1;
+    t = this->GetNext( t );
   }
 
+  bool valide = ( t == 0 );
   for( int i = 0; i < fN; ++i )  
-    if( fCheckN[ i ] == 0 )
-      Invalid = 1;
+    if( vu[ i ] == 0 )
+      valide = false;
 
-
-  if( Invalid == 1 ){
+  if( !valide ){
     printf( "Invalid \n" ); fflush( stdout );
     assert( 1 == 2 );
   }
-  
 }
 
 
 void TKopt::MakeRandSol( TIndi& indi )
 {
-  int k, r;
+  int r;
 
   for( int j = 0; j < fN; ++j ) 
     fB[j] = j;
