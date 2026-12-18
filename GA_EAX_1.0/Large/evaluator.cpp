@@ -291,8 +291,8 @@ void TEvaluator::LoadGraph( const char* path, int minDeg )
   FILE* fp = fopen( path, "r" );
   if( fp == NULL ){ printf( "--graph : impossible d'ouvrir %s\n", path ); exit( 1 ); }
   int n = 0; long long m = 0;
-  if( fscanf( fp, "%d %lld", &n, &m ) != 2 || n != Ncity ){
-    printf( "--graph : en-tete invalide ou %d villes au lieu de %d\n", n, Ncity ); exit( 1 );
+  if( fscanf( fp, "%d %lld", &n, &m ) != 2 || n != Ncity || m < 0 ){
+    printf( "--graph : en-tete invalide (%d villes, %lld aretes ; %d villes attendues)\n", n, m, Ncity ); exit( 1 );
   }
   std::vector<std::vector<int> > rangs( Ncity );
   long long ignorees = 0, completes = 0;
@@ -376,8 +376,8 @@ void TEvaluator::RenumberHilbert()
 void TEvaluator::BuildG7( int minDeg )
 {
   const int K = 7;
-  if( Ncity - 1 < fNearNumMax || fNearNumMax < K + 1 ){
-    printf( "--g7 : il faut plus de %d villes\n", fNearNumMax + 1 );
+  if( Ncity - 1 < fNearNumMax ){
+    printf( "--g7 : il faut plus de %d villes\n", fNearNumMax );
     exit( 1 );
   }
   /* m[ u ] : nombre de rangs (a partir de 1) a distance <= celle du 7e voisin */

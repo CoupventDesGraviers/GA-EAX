@@ -41,10 +41,20 @@ done
 run 1 "$d/p" 30 30 "$k" --max-gen 3 --write-pop; verifie "population ecrite" $? 0
 cp "$d/p_POP_0" "$d/p_POP_snapshot"; cp "$d/p_POP_0" "$d/copie"
 run 2 "$d/p" 30 30 "$k" "$d/p_POP_0" --write-pop; verifie "2 essais, population initiale = _POP_0" $? 2
+cp "$d/copie" "$d/p_POP_0.tmp"; run 2 "$d/p" 30 30 "$k" "$d/p_POP_0.tmp" --write-pop; verifie "2 essais, population initiale = _POP_0.tmp" $? 2
+rm -f "$d/p_POP_0.tmp"
 run 2 "$d/p" 30 30 "$k" "$d/p_POP_snapshot" --checkpoint-interval 1 --pop-snapshot; verifie "2 essais, population initiale = _POP_snapshot" $? 2
 run 1 "$d/p" 30 30 "$k" "$d/p_POP_snapshot" --checkpoint-interval 1 --pop-snapshot; verifie "1 essai, reprise de _POP_snapshot" $? 0
 run 2 "$d/p" 30 30 "$k" "$d/copie" --write-pop; verifie "2 essais, population initiale a part" $? 0
 [ "$(grep '^0: ' "$d/run.log" | sed 's/ t=.*//' | sort -u | wc -l)" = 1 ]; verifie "2 essais partis de la meme population" $? 0
+
+# --g7 demande plus de 100 villes ; un graphe au nombre d'aretes negatif est refuse
+villes() { awk -v n=$1 'BEGIN{ srand(2); print "DIMENSION : " n "\nEDGE_WEIGHT_TYPE : EUC_2D\nNODE_COORD_SECTION"
+                                for(i=1;i<=n;i++) print i, int(rand()*1000), int(rand()*1000) }' > "$d/n$1.tsp"; }
+villes 101
+run 1 "$d/g" 10 10 "$k" --g7; verifie "--g7, 100 villes : refuse" $? 1
+run 1 "$d/g" 10 10 "$d/n101.tsp" --g7; verifie "--g7, 101 villes" $? 0
+echo "101 -5" > "$d/neg.txt"; run 1 "$d/g" 10 10 "$d/n101.tsp" --graph "$d/neg.txt"; verifie "--graph, nombre d'aretes negatif : refuse" $? 1
 
 [ $echec = 0 ] && echo "ROBUSTESSE : OK" || echo "ROBUSTESSE : ECHEC"
 exit $echec

@@ -36,9 +36,9 @@ on them.
 ./build.sh other.exe       # another output name
 ```
 
-Developed and tested on Windows with g++ 14.2 (MinGW-w64) and Git Bash. The exact mode reproduces the original
-code compiled on Windows: the Windows `rand()` generator is written in `rand.h`, so the sequence is the same on
-other systems (not tested).
+A C++17 compiler is required. Developed and tested on Windows with g++ 14.2 (MinGW-w64) and Git Bash. The exact
+mode reproduces the original code compiled on Windows: the Windows `rand()` generator is written in `rand.h`, so the
+sequence is the same on other systems (not tested).
 
 ## Usage
 
@@ -54,8 +54,8 @@ Options (after the five arguments; an argument that is not an option is the init
 | option | effect |
 |---|---|
 | `--seed N` | random seed (default 1111, as in the original code) |
-| `--max-gen N` | stop the trial after N generations |
-| `--time-limit S` | stop the trial after S seconds of wall-clock time (initialization included) |
+| `--max-gen N` | stop the trial after N generations (0: no limit) |
+| `--time-limit S` | stop the trial after S seconds of wall-clock time (initialization included; 0: no limit) |
 | `--write-pop` | write the final population of each trial to `<prefix>_POP_<trial>` |
 | `--checkpoint-interval S` | every S seconds: best tour to `<prefix>_Checkpoint.tour`, one line to `.log` |
 | `--pop-snapshot` | at each checkpoint, also write the population to `<prefix>_POP_snapshot` (previous one: `.prev`) |
@@ -68,7 +68,7 @@ Non-exact options (the trajectory differs from the original code; none is on by 
 | `--2opt-rapide` | 2-opt of the initial population without the search for active cities (O(N^2) in Nagata's code) |
 | `--rand30` | 30-bit `Rand() % n` draws when n > 32768 (identical to Nagata's below that) |
 | `--hilbert` | cities renumbered along a Hilbert curve (memory locality); files keep the original numbering; implies `--rand30` |
-| `--g7` | candidates of the 2-opt and of the first reconnection pass: graph of the mutual 7 nearest neighbors (ties included) |
+| `--g7` | candidates of the 2-opt and of the first reconnection pass: graph of the mutual 7 nearest neighbors (ties included); more than 100 cities |
 | `--g7-min K` | `--g7`, with cities that have fewer than K G7 neighbors completed with their nearest neighbors |
 | `--graph F` | like `--g7`, with the graph read from file F (Concorde format: `n m`, then `u v weight`) |
 
@@ -122,8 +122,9 @@ tests/robustesse.sh
 ```
 
 Runs the whole program with a forbidden memory page right after, then right before each block from `new` (Windows): any
-access outside an array stops it. Also checks the exit code when a result cannot be written, and that, with several
-trials, an initial population that the run would overwrite is refused.
+access outside an array stops it. Also checks the exit code when a result cannot be written, and that invalid
+input is refused: with several trials, an initial population that the run would overwrite; `--g7` with 100 cities or
+fewer; a malformed `--graph` file.
 
 ### Unit tests
 

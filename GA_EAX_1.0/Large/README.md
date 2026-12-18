@@ -36,9 +36,9 @@ resultats avant de vous y fier.
 ./build.sh autre.exe       # autre nom de sortie
 ```
 
-Developpe et teste sous Windows avec g++ 14.2 (MinGW-w64) et Git Bash. Le mode exact reproduit le code d'origine
-compile sous Windows : le generateur `rand()` de Windows est ecrit dans `rand.h`, la suite est donc la meme sous un
-autre systeme (non teste).
+Il faut un compilateur C++17. Developpe et teste sous Windows avec g++ 14.2 (MinGW-w64) et Git Bash. Le mode exact
+reproduit le code d'origine compile sous Windows : le generateur `rand()` de Windows est ecrit dans `rand.h`, la suite
+est donc la meme sous un autre systeme (non teste).
 
 ## Utilisation
 
@@ -54,8 +54,8 @@ Options (apres les cinq arguments ; un argument qui n'est pas une option est la 
 | option | effet |
 |---|---|
 | `--seed N` | graine (1111 par defaut, celle du code d'origine) |
-| `--max-gen N` | arret de l'essai apres N generations |
-| `--time-limit S` | arret de l'essai apres S secondes de temps reel (initialisation comprise) |
+| `--max-gen N` | arret de l'essai apres N generations (0 : pas de limite) |
+| `--time-limit S` | arret de l'essai apres S secondes de temps reel (initialisation comprise ; 0 : pas de limite) |
 | `--write-pop` | population finale de chaque essai dans `<prefixe>_POP_<essai>` |
 | `--checkpoint-interval S` | toutes les S secondes : meilleur tour dans `<prefixe>_Checkpoint.tour`, une ligne dans `.log` |
 | `--pop-snapshot` | a chaque point de controle, aussi la population dans `<prefixe>_POP_snapshot` (precedente : `.prev`) |
@@ -68,7 +68,7 @@ Options non exactes (autre trajectoire que le code d'origine ; aucune n'est acti
 | `--2opt-rapide` | 2-opt de la population initiale sans la chasse des villes actives (O(N^2) chez Nagata) |
 | `--rand30` | tirages `Rand() % n` sur 30 bits quand n > 32768 (identique a Nagata en dessous) |
 | `--hilbert` | villes renumerotees selon une courbe de Hilbert (localite memoire) ; fichiers en numerotation d'origine ; implique `--rand30` |
-| `--g7` | candidats du 2-opt et premier passage du recollage : graphe des 7 plus proches voisins mutuels (ex-aequo compris) |
+| `--g7` | candidats du 2-opt et premier passage du recollage : graphe des 7 plus proches voisins mutuels (ex-aequo compris) ; plus de 100 villes |
 | `--g7-min K` | `--g7`, villes de moins de K voisins G7 completees par leurs plus proches voisins |
 | `--graph F` | comme `--g7`, avec le graphe du fichier F (format Concorde `n m` puis `u v poids`) |
 
@@ -125,7 +125,8 @@ tests/robustesse.sh
 
 Lance le programme entier avec une page memoire interdite juste apres, puis juste avant chaque bloc de `new` (Windows) :
 tout acces hors d'un tableau l'arrete. Verifie aussi le code de sortie quand un resultat ne peut pas etre ecrit, et le
-refus, avec plusieurs essais, d'une population initiale que le run ecraserait.
+refus des entrees invalides : avec plusieurs essais, une population initiale que le run ecraserait ; `--g7` a 100 villes
+ou moins ; un graphe `--graph` mal forme.
 
 ### Tests unitaires
 

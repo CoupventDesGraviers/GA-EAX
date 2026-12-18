@@ -7,13 +7,14 @@
 #include <string.h>
 #include <filesystem>
 #include <string>
+#include <system_error>
 #include <vector>
 
 /* usage : jikken <essais> <prefixe> <N_pop> <N_ch> <instance.tsp> [population initiale] [options]
    options :
      --seed N        graine (1111 par defaut, celle du code d'origine)
-     --max-gen N     arret apres N generations
-     --time-limit S  arret apres S secondes de temps reel par essai (initialisation comprise)
+     --max-gen N     arret apres N generations (0 : pas de limite)
+     --time-limit S  arret apres S secondes de temps reel par essai (initialisation comprise ; 0 : pas de limite)
      --write-pop     population finale de chaque essai dans <prefixe>_POP_<essai>
      --start-stage2  commencer directement au Stage II (Block2), pour reprendre une population sauvegardee
      --checkpoint-interval S   toutes les S secondes : meilleur tour dans <prefixe>_Checkpoint.tour (+ .log)
@@ -68,8 +69,8 @@ static void VerifieSortie( const char* dstFile )
 }
 
 
-/* Chaque essai relit la population initiale : avec plusieurs essais, aucun fichier ecrit avant le dernier ne doit
-   etre ce fichier (les essais suivants partiraient d'une population deja evoluee). */
+/* Chaque essai relit la population initiale : avec plusieurs essais, aucun fichier ecrit (ou renomme : .tmp) avant le
+   dernier ne doit etre ce fichier (les essais suivants partiraient d'une population deja evoluee, ou absente). */
 static void VerifieInitPop( const char* initPop, const char* dstFile, int essais, bool writePop, bool popSnapshot )
 {
   const std::string base = std::string( dstFile ) + "_POP_";
@@ -81,7 +82,7 @@ static void VerifieInitPop( const char* initPop, const char* dstFile, int essais
   }
   for( const std::string& s : sorties ){
     std::error_code ec;
-    if( std::filesystem::equivalent( initPop, s, ec ) ){
+    if( std::filesystem::equivalent( initPop, s, ec ) || std::filesystem::equivalent( initPop, s + ".tmp", ec ) ){
       fprintf( stderr, "%s : population initiale de tous les essais, mais serait ecrasee par ce run\n", initPop );
       exit( 2 );
     }
