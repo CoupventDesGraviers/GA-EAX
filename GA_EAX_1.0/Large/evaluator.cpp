@@ -3,8 +3,10 @@
 #endif
 
 #include <ctype.h>
-#include <vector>
 #include <limits.h>
+#include <math.h>
+#include <string.h>
+#include <cmath>
 #include <algorithm>
 
 TEvaluator::TEvaluator()
@@ -26,13 +28,9 @@ TEvaluator::~TEvaluator()
   delete [] y;
 }
 
-void TEvaluator::SetInstance( char filename[] )
+void TEvaluator::SetInstance( const char* filename )
 {
-  FILE* fp;
-  int n;
-  char word[ 80 ];
-
-  fp = fopen( filename, "r" );
+  FILE* fp = fopen( filename, "r" );
   if( fp == NULL ){
     printf( "Cannot open %s\n", filename );
     exit( 1 );
@@ -41,9 +39,9 @@ void TEvaluator::SetInstance( char filename[] )
   ////// read instance //////
   /* En-tete lu ligne par ligne : "MOT : valeur", "MOT: valeur" et "MOT:valeur" sont acceptes. */
   char line[ 4096 ];
+  char type[ 80 ] = "";
   bool coordSection = false;
   Ncity = 0;
-  fType[ 0 ] = '\0';
   while( fgets( line, sizeof( line ), fp ) != NULL ){
     char key[ 80 ];
     char *p = line;
@@ -61,39 +59,52 @@ void TEvaluator::SetInstance( char filename[] )
     if( strcmp( key, "DIMENSION" ) == 0 )
       sscanf( p, "%d", &Ncity );
     else if( strcmp( key, "EDGE_WEIGHT_TYPE" ) == 0 )
-      sscanf( p, "%79s", fType );
+      sscanf( p, "%79s", type );
   }
-  if( !coordSection || Ncity <= 0 ){
-    printf( "Error in reading the instance\n" );
-    exit(0);
+  if( !coordSection || Ncity < 2 ){
+    printf( "%s : no NODE_COORD_SECTION, or DIMENSION < 2\n", filename );
+    exit( 1 );
+  }
+
+  if( strcmp( type, "EUC_2D" ) == 0 ) fWeightKind = EUC_2D;
+  else if( strcmp( type, "CEIL_2D" ) == 0 ) fWeightKind = CEIL_2D;
+  else if( strcmp( type, "ATT" ) == 0 ) fWeightKind = ATT;
+  else{
+    printf( "EDGE_WEIGHT_TYPE %s is not supported (EUC_2D, CEIL_2D, ATT)\n", type );
+    exit( 1 );
   }
 
   x = new double [ Ncity ]; 
   y = new double [ Ncity ]; 
 
+  double xmin = HUGE_VAL, xmax = -HUGE_VAL, ymin = HUGE_VAL, ymax = -HUGE_VAL;
   for( int i = 0; i < Ncity; ++i ) 
   {
-    fscanf( fp, "%d", &n );
-    assert( i+1 == n ); 
-    fscanf( fp, "%s", word ); 
-    x[ i ] = atof( word );
-    fscanf( fp, "%s", word ); 
-    y[ i ] = atof( word );
+    int n;
+    char wx[ 80 ], wy[ 80 ], *ex, *ey;
+    if( fscanf( fp, "%d %79s %79s", &n, wx, wy ) != 3 || n != i+1 ){
+      printf( "%s : city %d is missing or out of order\n", filename, i+1 );
+      exit( 1 );
+    }
+    x[ i ] = strtod( wx, &ex );
+    y[ i ] = strtod( wy, &ey );
+    if( *ex != '\0' || *ey != '\0' || !std::isfinite( x[ i ] ) || !std::isfinite( y[ i ] ) ){
+      printf( "%s : city %d has invalid coordinates (%s %s)\n", filename, i+1, wx, wy );
+      exit( 1 );
+    }
+    xmin = std::min( xmin, x[ i ] ); xmax = std::max( xmax, x[ i ] );
+    ymin = std::min( ymin, y[ i ] ); ymax = std::max( ymax, y[ i ] );
   }
+  fclose( fp );
 
-  fclose(fp);
-  //////////////////////////
+  /* distances entieres, et sommes de deux distances (2-opt, EAX) : doivent tenir dans un int */
+  if( !( sqrt( (xmax-xmin)*(xmax-xmin) + (ymax-ymin)*(ymax-ymin) ) < 1073741823.0 ) ){
+    printf( "%s : distances too large (>= 2^30)\n", filename );
+    exit( 1 );
+  }
 
   fEdgeDisOrder.Alloc( Ncity, fNearNumMax+1 );   // Large
   fNearCity.Alloc( Ncity, fNearNumMax+1 );
-
-  if( strcmp( fType, "EUC_2D" ) == 0 ) fWeightKind = EUC_2D;
-  else if( strcmp( fType, "CEIL_2D" ) == 0 ) fWeightKind = CEIL_2D;
-  else if( strcmp( fType, "ATT" ) == 0 ) fWeightKind = ATT;
-  else{
-    printf( "EDGE_WEIGHT_TYPE %s is not supported (EUC_2D, CEIL_2D, ATT)\n", fType );
-    exit( 1 );
-  }
 
   /* Le parcours d'origine coute O(N^2 * fNearNumMax) : plus de 400 s a 100 000 villes. La grille donne les
      memes listes ; le parcours d'origine reste pour N <= fNearNumMax (listes incompletes, voir plus bas). */
@@ -110,37 +121,16 @@ void TEvaluator::SetInstance( char filename[] )
    decroissant. Si N - 1 < fNearNumMax, les rangs en trop repetent la derniere ville trouvee (distance INT_MAX). */
 void TEvaluator::BuildNearListNaive()
 {
-  int *DisTmp = new int [ Ncity ];                  // Large
-  std::vector<int> checkedN( Ncity );   /* sur le tas : tableau de longueur variable sur la pile a l'origine */
+  std::vector<int> DisTmp( Ncity ), checkedN( Ncity );
   int city_num = 0;
   int min_dis;
 
   for( int i = 0; i < Ncity ; ++i )
   {
-    if( strcmp( fType, "EUC_2D" ) == 0  ) {
-      for( int j = 0; j < Ncity ; ++j )
-	DisTmp[ j ] = (int)(sqrt((x[i]-x[j])*(x[i]-x[j])+(y[i]-y[j])*(y[i]-y[j]))+0.5);
+    for( int j = 0; j < Ncity ; ++j ){
+      DisTmp[ j ] = this->Direct( i, j );
+      checkedN[ j ] = 0;
     }
-    else if( strcmp( fType, "ATT" ) == 0  ) { 
-      for( int j = 0; j < Ncity ; ++j ){
-	double r = (sqrt(((x[i]-x[j])*(x[i]-x[j])+(y[i]-y[j])*(y[i]-y[j]))/10.0));
-	int t = (int)r;
-	if( (double)t < r ) DisTmp[ j ] = t+1;
-	else DisTmp[ j ] = t; 
-      }
-    }
-    else if( strcmp( fType, "CEIL_2D" ) == 0  ) {  
-      for( int j = 0; j < Ncity ; ++j )
-	DisTmp[ j ] = (int)ceil(sqrt((x[i]-x[j])*(x[i]-x[j])+(y[i]-y[j])*(y[i]-y[j])));
-    }
-    else{
-      printf( "EDGE_WEIGHT_TYPE is not supported\n" );
-      exit( 1 );
-    }
-
-
-    for( int j3 = 0; j3 < Ncity; ++j3 )         // Large
-      checkedN[ j3 ] = 0;
 
     checkedN[ i ] = 1;                          // Large
     fNearCity[ i ][ 0 ] = i;                    // Large
@@ -162,8 +152,6 @@ void TEvaluator::BuildNearListNaive()
       checkedN[ city_num ] = 1;
     }
   }
-
-  delete [] DisTmp;
 }
 
 
@@ -189,8 +177,9 @@ void TEvaluator::BuildNearListGrid()
   /* environ 2 villes par case */
   double cell = sqrt( w * h * 2.0 / Ncity );
   if( !( cell > 0.0 ) ) cell = 1.0;
-  int gw = (int)( w / cell ) + 1, gh = (int)( h / cell ) + 1;
-  while( (long long)gw * gh > 4LL * Ncity + 16 ){ cell *= 1.5; gw = (int)( w / cell ) + 1; gh = (int)( h / cell ) + 1; }
+  /* en double : villes presque alignees, w / cell peut depasser un int */
+  while( ( w / cell + 1.0 ) * ( h / cell + 1.0 ) > 4.0 * Ncity + 16.0 ) cell *= 1.5;
+  const int gw = (int)( w / cell ) + 1, gh = (int)( h / cell ) + 1;
 
   std::vector<int> start( (size_t)gw * gh + 1, 0 ), items( Ncity );
   std::vector<int> cx( Ncity ), cy( Ncity );
@@ -258,48 +247,28 @@ void TEvaluator::BuildNearListGrid()
 }
 
 
+/* Longueur du tour, dans indi.fEvaluationValue. Somme sur 64 bits : chaque arete y est comptee deux fois, et un int
+   debordait (valeurs fausses) des que la longueur depassait 2^30. */
 void TEvaluator::DoIt( TIndi& indi )
 {
-  int d;
-  d = 0;  
-  for(int i = 0; i < Ncity; ++i )
-  {  
-    d = d + this->Direct( i, indi.fLink[i][0] );
-    d = d + this->Direct( i, indi.fLink[i][1] );
+  long long d = 0;
+  for( int i = 0; i < Ncity; ++i )
+    d += (long long)this->Direct( i, indi.fLink[i][0] ) + this->Direct( i, indi.fLink[i][1] );
+  d /= 2;
+  if( d > INT_MAX ){
+    printf( "tour length %lld does not fit in an int\n", d );
+    fflush( stdout );
+    exit( 1 );
   }
-  indi.fEvaluationValue = d/2;
-}
-
-
-int TEvaluator::Direct( int i, int j )  // Large
-{
-  /* Le code d'origine ne calculait que EUC_2D (les autres formules en commentaire) et SetInstance refusait
-     les autres types. Choix par fWeightKind (fixe une fois dans SetInstance) plutot que par strcmp. */
-  double dx = x[i]-x[j];
-  double dy = y[i]-y[j];
-  if( fWeightKind == EUC_2D )
-    return (int)(sqrt(dx*dx+dy*dy)+0.5);
-  if( fWeightKind == CEIL_2D )
-    return (int)ceil(sqrt(dx*dx+dy*dy));
-  double r = sqrt((dx*dx+dy*dy)/10.0);  // ATT
-  int t = (int)r;
-  if( (double)t < r ) return t+1;
-  return t;
+  indi.fEvaluationValue = (int)d;
 }
 
 
 void TEvaluator::TranceLinkOrder( TIndi& indi )  // Large
 {
-  int a, b;
-  for(int i = 0; i < Ncity; ++i )
-  {  
-    a = i;
-    b = indi.fLink[ i ][ 0 ];
-    indi.fOrder[ i ][ 0 ] = this->GetOrd( a, b );
-
-    b = indi.fLink[ i ][ 1 ];
-    indi.fOrder[ i ][ 1 ] = this->GetOrd( a, b );
-  }
+  for( int i = 0; i < Ncity; ++i )
+    for( int j = 0; j < 2; ++j )
+      indi.fOrder[ i ][ j ] = this->GetOrd( i, indi.fLink[ i ][ j ] );
 }
 
 
@@ -349,7 +318,7 @@ void TEvaluator::RenumberHilbert()
 }
 
 
-int TEvaluator::GetOrd( int a, int b )  // Large
+int TEvaluator::GetOrd( int a, int b ) const  // Large
 {
   for( int s = 0; s <= fNearNumMax; ++s )
   {
@@ -360,119 +329,74 @@ int TEvaluator::GetOrd( int a, int b )  // Large
 }
 
 
-void TEvaluator::WriteTo( FILE* fp, TIndi& indi ) 
+/* Ecrit le tour. Si les liens ne forment pas un seul cycle sur toutes les villes : message, rien n'est ecrit, false. */
+bool TEvaluator::WriteTo( FILE* fp, const TIndi& indi ) 
 {
   assert( Ncity == indi.fN );
-  std::vector<int> Array( Ncity );
-  int curr, next, pre, st, count;
-
-  count = 0;
-  pre = -1;
-  curr = fHilbert ? fNew[ 0 ] : 0;   /* --hilbert : le tour ecrit commence aussi par la ville 1 */
-  st = curr;
-  while( 1 )
-  {
+  std::vector<int> Array( Ncity );   /* villes 1..N, numerotation interne */
+  const int st = fHilbert ? fNew[ 0 ] : 0;   /* --hilbert : le tour ecrit commence aussi par la ville 1 */
+  int curr = st, pre = -1, count = 0;
+  do{
     Array[ count++ ] = curr + 1;
-
-    if( count > Ncity ){
-      printf( "Invalid\n" );
-      return;
-    } 
- 
-    if( indi.fLink[ curr ][ 0 ] == pre )
-      next = indi.fLink[ curr ][ 1 ];
-    else 
-      next = indi.fLink[ curr ][ 0 ];
-
+    const int next = indi.fLink[ curr ][ 0 ] == pre ? indi.fLink[ curr ][ 1 ] : indi.fLink[ curr ][ 0 ];
     pre = curr;
     curr = next;
-    if( curr == st )
-      break;
-  }
+  } while( curr != st && count < Ncity );
 
-  if( this->CheckValid( Array.data(), indi.fEvaluationValue ) == false ){
+  const long long length = curr == st && count == Ncity ? this->TourLength( Array ) : -1;
+  if( length != indi.fEvaluationValue )
     printf( "Individual is invalid \n" );
-  }
-  if( fHilbert )
-    for( int i = 0; i < Ncity; ++i ) Array[ i ] = fOld[ Array[ i ] - 1 ] + 1;
+  if( length < 0 )
+    return false;
 
   fprintf( fp, "%d %d\n", indi.fN, indi.fEvaluationValue );
-  for( int i = 0; i < indi.fN; ++i )
-    fprintf( fp, "%d ", Array[ i ] );
+  for( int i = 0; i < Ncity; ++i )
+    fprintf( fp, "%d ", fHilbert ? fOld[ Array[ i ] - 1 ] + 1 : Array[ i ] );
   fprintf( fp, "\n" ); 
+  return true;
 }
 
 
+/* Lit un tour ; false s'il est absent, incomplet, ou si la longueur annoncee est fausse. */
 bool TEvaluator::ReadFrom( FILE* fp, TIndi& indi )
 {
   assert( Ncity == indi.fN );
   std::vector<int> Array( Ncity );
-  int curr, next, pre, st, count;
   int N, value;
 
-  if( fscanf( fp, "%d %d", &N, &value ) == EOF ) 
+  if( fscanf( fp, "%d %d", &N, &value ) != 2 || N != Ncity ) 
     return false;
-  assert( N == Ncity );
-  indi.fN = N;
-  indi.fEvaluationValue = value;
-
   for( int i = 0; i < Ncity; ++i ){ 
-    if( fscanf( fp, "%d", &Array[ i ] ) == EOF )
+    if( fscanf( fp, "%d", &Array[ i ] ) != 1 || Array[ i ] < 1 || Array[ i ] > Ncity )
       return false;
+    if( fHilbert ) Array[ i ] = fNew[ Array[ i ] - 1 ] + 1;
   }
-  if( fHilbert )
-    for( int i = 0; i < Ncity; ++i ){
-      if( Array[ i ] < 1 || Array[ i ] > Ncity ) return false;
-      Array[ i ] = fNew[ Array[ i ] - 1 ] + 1;
-    }
-
-  if( this->CheckValid( Array.data(), indi.fEvaluationValue ) == false ){
+  if( this->TourLength( Array ) != value ){
     printf( "Individual is invalid \n" );
     return false;
   }
 
+  indi.fEvaluationValue = value;
   for( int i = 0; i < Ncity; ++i ){ 
-    Array[ i ] -= 1; 
+    const int a = Array[ i ] - 1, b = Array[ i+1 < Ncity ? i+1 : 0 ] - 1;
+    indi.fLink[ a ][ 1 ] = b; 
+    indi.fLink[ b ][ 0 ] = a; 
   }
-
-  for( int i = 1; i < Ncity-1; ++i ){ 
-    indi.fLink[ Array[ i ] ][ 0 ] = Array[ i-1 ]; 
-    indi.fLink[ Array[ i ] ][ 1 ] = Array[ i+1 ]; 
-  }
-  indi.fLink[ Array[ 0 ] ][ 0 ] = Array[ Ncity-1 ]; 
-  indi.fLink[ Array[ 0 ] ][ 1 ] = Array[ 1 ]; 
-  indi.fLink[ Array[ Ncity-1 ] ][ 0 ] = Array[ Ncity-2 ]; 
-  indi.fLink[ Array[ Ncity-1 ] ][ 1 ] = Array[ 0 ]; 
-
   return true;
 }    
 
 
-bool TEvaluator::CheckValid( int* array, int value )
+/* Longueur du tour (villes 1..N), -1 si ce n'est pas une permutation */
+long long TEvaluator::TourLength( const std::vector<int>& array ) const
 {
-  std::vector<int> check( Ncity );
-  int distance;
-
+  std::vector<char> check( Ncity, 0 );
+  long long length = 0;
   for( int i = 0; i < Ncity; ++i ){
-    check[ i ] = 0;
+    const int a = array[ i ] - 1;
+    if( a < 0 || a >= Ncity || check[ a ] ) return -1;
+    check[ a ] = 1;
   }
-
   for( int i = 0; i < Ncity; ++i )
-    ++check[ array[ i ]-1 ];
-
-  for( int i = 0; i < Ncity; ++i ){
-    if( check[ i ] != 1 ){
-      return false;
-    }
-  }
-    
-  distance = 0;  
-  for( int i = 0; i < Ncity-1; ++i ){
-    distance += this->Direct( array[ i ]-1, array[ i+1 ]-1 );   // Large
-  }
-  distance += this->Direct( array[ Ncity-1 ]-1, array[ 0 ]-1 ); // Large
-  if( distance != value ){
-    return false;
-  }
-  return true;
+    length += this->Direct( array[ i ] - 1, array[ i+1 < Ncity ? i+1 : 0 ] - 1 );
+  return length;
 }

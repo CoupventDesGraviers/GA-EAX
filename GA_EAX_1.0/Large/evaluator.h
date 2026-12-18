@@ -25,17 +25,17 @@ class TEvaluator {
  public:
   TEvaluator();
   ~TEvaluator();
-  void SetInstance( char filename[] );
+  void SetInstance( const char* filename );
   void BuildNearListNaive();             /* listes de voisins, parcours d'origine O(N^2 fNearNumMax) */
   void BuildNearListGrid();              /* memes listes, par une grille */
   void DoIt( TIndi& indi );
-  int Direct( int i, int j );           // Large 
+  inline int Direct( int i, int j ) const;   // Large
   void TranceLinkOrder( TIndi& indi );  // Large
-  int GetOrd( int a, int b );           // Large
+  int GetOrd( int a, int b ) const;     // Large
 
-  void WriteTo( FILE* fp, TIndi& indi );    
+  bool WriteTo( FILE* fp, const TIndi& indi );
   bool ReadFrom( FILE* fp, TIndi& indi );   
-  bool CheckValid( int* array, int value ); 
+  long long TourLength( const std::vector<int>& array ) const;
 
   /* --hilbert (non exact) : villes renumerotees dans l'ordre d'une courbe de Hilbert (villes proches = indices
      proches = memoire proche). Les fichiers (instance, population lue, tours ecrits) gardent la numerotation
@@ -45,7 +45,6 @@ class TEvaluator {
   void RenumberHilbert();
 
   enum { EUC_2D = 0, CEIL_2D = 1, ATT = 2 };
-  char fType[ 80 ];                      // Large 
   int fWeightKind;                       /* EUC_2D, CEIL_2D ou ATT, fixe par SetInstance */
   int fNearNumMax;
   TLignes fNearCity;                     /* [ville][rang] : rang 0 = la ville elle-meme, puis les voisins */
@@ -54,9 +53,21 @@ class TEvaluator {
   double *x;
   double *y;
 };
-  
+
+
+/* En ligne : c'est la fonction la plus appelee (2-opt, recollage d'EAX). */
+inline int TEvaluator::Direct( int i, int j ) const
+{
+  const double dx = x[i]-x[j];
+  const double dy = y[i]-y[j];
+  if( fWeightKind == EUC_2D )
+    return (int)(sqrt(dx*dx+dy*dy)+0.5);
+  if( fWeightKind == CEIL_2D )
+    return (int)ceil(sqrt(dx*dx+dy*dy));
+  const double r = sqrt((dx*dx+dy*dy)/10.0);  // ATT
+  const int t = (int)r;
+  return (double)t < r ? t+1 : t;
+}
+
 
 #endif
-
-
-

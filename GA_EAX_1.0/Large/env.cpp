@@ -290,9 +290,10 @@ bool TEnvironment::WriteTmp( const std::string& name, TIndi* tours, int n )
   const std::string tmpName = name + ".tmp";
   FILE* fp = OuvreSortie( tmpName, "w" );
   if( fp == NULL ) return false;
+  bool ok = true;
   for( int s = 0; s < n; ++s )
-    fEvaluator->WriteTo( fp, tours[ s ] );
-  if( FermeSortie( fp, tmpName ) ) return true;
+    if( !fEvaluator->WriteTo( fp, tours[ s ] ) ) ok = false;
+  if( FermeSortie( fp, tmpName ) && ok ) return true;
   remove( tmpName.c_str() );
   return false;
 }
