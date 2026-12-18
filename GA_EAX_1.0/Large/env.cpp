@@ -2,6 +2,8 @@
 #include "env.h"
 #endif
 
+#include <stdio.h>
+#include <stdlib.h>
 #include <chrono>
 
 /* temps reel en secondes (steady_clock : pas de debordement sur des runs de plusieurs jours, contrairement a
@@ -193,7 +195,7 @@ void TEnvironment::InitPop()
 void TEnvironment::SelectForMating()
 {
   /* fIndexForMating[] <-- a random permutation of 0, ..., fNumOfPop-1 */
-  tRand->Permutation( fIndexForMating, fNumOfPop, fNumOfPop ); 
+  tRand->Permutation( fIndexForMating, fNumOfPop );
   fIndexForMating[ fNumOfPop ] = fIndexForMating[ 0 ];
 }
 

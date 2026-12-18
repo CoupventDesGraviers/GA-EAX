@@ -2,6 +2,11 @@
 #include "kopt.h"
 #endif
 
+#include <assert.h>
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+
 
 TKopt::TKopt( int N )
 {
@@ -296,7 +301,7 @@ void TKopt::SubRapide()
     if( suivant >= 0 && fActiveV[ suivant ] ) fT[1] = suivant;
     else{
       int m = (int)fQueue.size();
-      int r = m <= 32768 ? Rand() % m : (int)( ( ( (unsigned)Rand() << 15 ) | (unsigned)Rand() ) % (unsigned)m );
+      int r = m <= 32768 ? Rand() % m : Rand30Mod( m );   /* 30 bits meme sans --rand30 */
       fT[1] = fQueue[ r ];
     }
     suivant = -1;

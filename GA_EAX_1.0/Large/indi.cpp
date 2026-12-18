@@ -2,8 +2,8 @@
 #include "indi.h"
 #endif
 
+#include <assert.h>
 #include <string.h>
-
 
 
 TIndi::TIndi()
@@ -24,6 +24,8 @@ TIndi::~TIndi()
 
 void TIndi::Define( int N )
 {
+  delete[] fLink;
+  delete[] fOrder;
   fN = N;
   fLink = new int [ fN ][ 2 ];
   fOrder = new int [ fN ][ 2 ];   // Large
@@ -33,43 +35,10 @@ void TIndi::Define( int N )
 TIndi& TIndi::operator = ( const TIndi& src )
 {
   if( this == &src ) return *this;
-  fN = src.fN;
+  assert( fN == src.fN );
   memcpy( fLink, src.fLink, sizeof( int ) * 2 * (size_t)fN );
   memcpy( fOrder, src.fOrder, sizeof( int ) * 2 * (size_t)fN );   // Large
   fEvaluationValue = src.fEvaluationValue;
 
   return *this;
 }
-
-bool TIndi::operator == ( const TIndi& src )
-{
-  int curr,next,pre;
-  int flag_identify;
-
-  if( fN != src.fN )  
-    return false;
-  if( fEvaluationValue != src.fEvaluationValue )  
-    return false;
-  
-  curr = 0;
-  pre = -1;
-  for( int i = 0; i < fN; ++i )
-  {
-    if( fLink[curr][0] == pre ) 
-      next = fLink[curr][1];
-    else 
-      next = fLink[curr][0];
-	
-    if( src.fLink[curr][0] != next && src.fLink[curr][1] != next ) 
-    {
-      return false;
-    }
-
-    pre = curr;    
-    curr = next; 
-  }
-
-  return true;
-}
-
-

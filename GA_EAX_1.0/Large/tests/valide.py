@@ -54,6 +54,8 @@ def lire_tours(chemin):
     i = 0
     while i < len(mots):
         n, val = int(mots[i]), int(mots[i + 1])
+        if n < 1:
+            raise ValueError(f"nombre de villes {n}")
         yield n, val, [int(v) for v in mots[i + 2:i + 2 + n]]
         i += 2 + n
 
@@ -67,22 +69,30 @@ def main():
     ok = True
     for fichier in sys.argv[2:]:
         nb = 0
-        for k, (nn, val, tour) in enumerate(lire_tours(fichier)):
+        bon = True
+        try:
+            tours = list(lire_tours(fichier))
+        except (OSError, ValueError, IndexError) as e:
+            print(f"{fichier} : illisible ({e})")
+            ok = False
+            continue
+        for k, (nn, val, tour) in enumerate(tours):
             nb += 1
             if nn != n or len(tour) != n or sorted(tour) != list(range(1, n + 1)):
                 print(f"{fichier} tour {k} : PAS une permutation de 1..{n}")
-                ok = False
+                bon = False
                 continue
             p = [coords[v - 1] for v in tour]
             lg = sum(d(p[i], p[i + 1]) for i in range(n - 1)) + d(p[-1], p[0])
             if lg != val:
                 print(f"{fichier} tour {k} : longueur annoncee {val}, recalculee {lg}")
-                ok = False
+                bon = False
         if nb == 0:
             print(f"{fichier} : aucun tour")
-            ok = False
-        elif ok:
+            bon = False
+        elif bon:
             print(f"{fichier} : {nb} tour(s) valides ({kind}, {n} villes)")
+        ok = ok and bon
     sys.exit(0 if ok else 1)
 
 

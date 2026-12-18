@@ -2,9 +2,11 @@
 #include "evaluator.h"
 #endif
 
+#include <assert.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <ctype.h>
 #include <limits.h>
-#include <math.h>
 #include <string.h>
 #include <cmath>
 #include <algorithm>

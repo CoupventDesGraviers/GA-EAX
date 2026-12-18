@@ -38,8 +38,8 @@ resultats avant de vous y fier.
 ```
 
 Developpe et teste sous Windows avec g++ 14.2 (MinGW-w64) et Git Bash. Le mode exact reproduit le code d'origine
-compile sous Windows : sous un autre systeme, `rand()` donne une autre suite et les references de
-`tests/references/` ne s'appliquent pas.
+compile sous Windows : le generateur `rand()` de Windows est ecrit dans `rand.h`, la suite est donc la meme sous un
+autre systeme (non teste).
 
 ## Utilisation
 
@@ -155,7 +155,7 @@ un essai complet, pop 100, 30 enfants, graine 1111, pour la reference et pour l'
 complete comparee (lignes de generation, resultat, meilleur tour), tour valide, ecart a l'optimum. La reference
 EUC_2D est le code d'origine compile (`fab2295`) ; CEIL_2D et ATT, que le code d'origine calcule faux, se comparent a un
 autre executable (`--ref-autres`). Les runs deja faits sont gardes dans `tests/sorties/tsplib/` et ne sont pas
-relances. Jusqu'a 33810 villes : 6445 s de runs pour la reference, 4077 s pour main, soit environ 1 h avec 3 processus.
+relances, sauf si l'executable est plus recent. Jusqu'a 33810 villes : 6445 s de runs pour la reference, 4077 s pour main, soit environ 1 h avec 3 processus.
 
 ### Qualite (changements non exacts, et temps)
 

@@ -20,7 +20,7 @@
    Options non exactes (autre trajectoire que le code de Nagata) :
      --hilbert       villes renumerotees selon une courbe de Hilbert (implique --rand30) ; fichiers inchanges
      --rand30        tirages Rand() sur 30 bits quand n > 32768 (identique a Nagata jusqu'a 32768 villes)
-     --2opt-rapide     2-opt initial sans la chasse des villes actives (O(N^2) chez Nagata)
+     --2opt-rapide   2-opt initial sans la chasse des villes actives (O(N^2) chez Nagata)
    Chaque ligne de generation donne aussi " t=" : temps reel depuis le debut de l'essai.
 */
 
@@ -29,7 +29,7 @@ static void Usage( const char* prog )
   fprintf( stderr, "usage : %s <essais> <prefixe> <N_pop> <N_ch> <instance.tsp> [population initiale] [options]\n"
                    "options : --seed N, --max-gen N, --time-limit S, --write-pop,\n"
                    "          --checkpoint-interval S, --pop-snapshot, --start-stage2,\n"
-                  "          non exactes : --2opt-rapide, --rand30, --hilbert\n", prog );
+                   "          non exactes : --2opt-rapide, --rand30, --hilbert\n", prog );
   exit( 2 );
 }
 
@@ -128,7 +128,7 @@ int main( int argc, char* argv[] )
 
   VerifieSortie( dstFile );
 
-  InitURandom( seed );   /* InitURandom() du code d'origine = InitURandom( 1111 ) */
+  InitURandom( seed );   /* 1111 : graine fixe du code d'origine */
   InitSort();     /* tSort restait NULL : ses methodes etaient appelees sur un pointeur nul */
 
   gEnv->Define();

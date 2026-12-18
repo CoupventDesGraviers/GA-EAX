@@ -7,7 +7,7 @@
 #include "rand.h"
 #endif
 
-#ifndef __Sort__
+#ifndef __SORT__
 #include "sort.h"
 #endif
 
@@ -18,10 +18,6 @@
 #ifndef __EVALUATOR__
 #include "evaluator.h"
 #endif
-
-#include <stdio.h>
-#include <stdlib.h>
-#include <assert.h>
 
 
 class TCross {

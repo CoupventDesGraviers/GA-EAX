@@ -2,156 +2,47 @@
 #include "rand.h"
 #endif
 
+#include <stddef.h>
+#include <vector>
+
 TRandom* tRand = NULL;
 bool gRand30 = false;
 unsigned int gRandState = 1;     /* comme rand() sans srand */
 
-#if defined(_WIN32)
-/* drand48 / seed48 n'existent pas sous MinGW. Meme generateur que POSIX/glibc :
-   X <- (0x5DEECE66D X + 0xB) mod 2^48, drand48() = X / 2^48 (les 48 bits, comme erand48 de glibc). */
+/* drand48 de POSIX (absent de MinGW), ecrit ici pour avoir la meme suite partout :
+   X <- (0x5DEECE66D X + 0xB) mod 2^48, rend X / 2^48. */
 static unsigned long long gDrand48State = 0x1234ABCD330EULL;
 
-unsigned short* seed48( unsigned short seed16v[3] )
-{
-  static unsigned short old[3];
-  old[0] = (unsigned short)( gDrand48State & 0xFFFF );
-  old[1] = (unsigned short)( ( gDrand48State >> 16 ) & 0xFFFF );
-  old[2] = (unsigned short)( ( gDrand48State >> 32 ) & 0xFFFF );
-  gDrand48State = ( (unsigned long long)seed16v[2] << 32 ) | ( (unsigned long long)seed16v[1] << 16 ) | (unsigned long long)seed16v[0];
-  return old;
-}
-
-double drand48( void )
+static double Drand48()
 {
   gDrand48State = ( 0x5DEECE66DULL * gDrand48State + 0xBULL ) & ( ( 1ULL << 48 ) - 1 );
   return (double)gDrand48State / (double)( 1ULL << 48 );
 }
-#endif
 
-void InitURandom()
+
+/* Etats de Nagata : srand( seed ), et seed48( { 100, 200, seed } ), qui ne garde que 16 bits de la graine. */
+void InitURandom( int seed )
 {
-  int seed;
-  unsigned short seed16v[3];
-
-  seed = 1111;     
-
-  seed16v[0] = 100;
-  seed16v[1] = 200;
-  seed16v[2] = seed;
-
-  seed48( seed16v );
-  tRand = new TRandom();
-  srand( seed );
   gRandState = (unsigned int)seed;
-
-  // srand((unsigned int)time(NULL));
-}
-
-
-void InitURandom( int dd )
-{
-  int seed;
-  unsigned short seed16v[3];
-
-  seed = dd;       
-
-  seed16v[0] = 100;
-  seed16v[1] = 200;
-  seed16v[2] = seed;
-
-  seed48( seed16v );
-  tRand = new TRandom();
-  srand( seed );
-  gRandState = (unsigned int)seed;
-}
-
-
-TRandom::TRandom()
-{
-}
-
-
-TRandom::~TRandom()
-{
+  gDrand48State = ( (unsigned long long)( seed & 0xFFFF ) << 32 ) | ( 200ULL << 16 ) | 100ULL;
+  if( tRand == NULL ) tRand = new TRandom();
 }
 
 
 int TRandom::Integer( int minNumber, int maxNumber )
 {
-  return minNumber + (int)(drand48() * (double)(maxNumber - minNumber + 1));
+  return minNumber + (int)(Drand48() * (double)(maxNumber - minNumber + 1));
 }
 
 
-double TRandom::Double( double minNumber, double maxNumber )
+/* A chaque tirage r, le r-ieme des elements restants, dans l'ordre croissant (comme Nagata, qui les recomptait). */
+void TRandom::Permutation( int *array, int numOfElement )
 {
-  return minNumber + drand48() * (maxNumber - minNumber);
-}
-
-
-void TRandom::Permutation( int *array, int numOfElement, int numOfSample )
-{
-  int i,j,k,r;
-  int *b;
-
-  if( numOfElement <= 0 )
-    return;
-
-  b= new int[numOfElement];
-
-  for(j=0;j<numOfElement;j++) b[j]=0;
-  for(i=0;i<numOfSample;i++)
-  {  
-    r=RandMod(numOfElement-i);
-    k=0;
-    for(j=0;j<=r;j++)
-    {
-      while(b[k]==1)
-      {
-	k++;
-      }
-      k++;
-    }
-    array[i]=k-1;
-    b[k-1]=1;
+  std::vector<int> reste( numOfElement );
+  for( int i = 0; i < numOfElement; ++i ) reste[ i ] = i;
+  for( int i = 0; i < numOfElement; ++i ){
+    const int r = RandMod( numOfElement - i );
+    array[ i ] = reste[ r ];
+    reste.erase( reste.begin() + r );
   }
-  delete [] b;
 }
-
-
-double TRandom::NormalDistribution( double mu, double sigma )
-{
-  double U1,U2,X;
-  double PI = 3.1415926;
-  
-  while( 1 ){
-    U1 = this->Double( 0.0, 1.0 );
-    if( U1 != 0.0 ) break;
-  }
-  U2 = this->Double( 0.0, 1.0 );
-
-  X = sqrt(-2.0*log(U1)) * cos(2*PI*U2);
-  return( mu + sigma*X );
-}
-
-
-void TRandom::Shuffle( int *array, int numOfElement )
-{
-  int *a;
-  int *b;
-
-  a = new int[numOfElement];
-  b = new int[numOfElement];
-
-  this->Permutation( b, numOfElement, numOfElement ); 
-
-  for( int i = 0; i < numOfElement; ++i )
-    a[ i ] = array[ i ]; 
-  for( int i = 0; i < numOfElement; ++i )
-    array[ i ] = a[ b[ i ] ]; 
-
-  delete [] a;
-  delete [] b;
-}
-
-
-

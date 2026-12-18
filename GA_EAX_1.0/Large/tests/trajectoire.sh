@@ -52,7 +52,9 @@ echec=0
 for i in $instances; do
   o="$sorties/$i"
   res=$(grep '^n = ' "$o.txt" | sed 's/ Gen = .*//' | awk '{printf "%s ", $NF}')
-  if ! "$PY" "$ici/valide.py" "$ici/instances/$i.tsp" "$o"_BestSol > "$o.valide" 2>&1; then
+  if ! grep -q 'code=0 ' "$o.duree"; then
+    etat="CODE DE SORTIE NON NUL"; echec=1
+  elif ! "$PY" "$ici/valide.py" "$ici/instances/$i.tsp" "$o"_BestSol > "$o.valide" 2>&1; then
     etat="TOUR INVALIDE ($(head -1 "$o.valide"))"; echec=1
   elif [ $maj = 1 ]; then
     cp "$o.txt" "$refs/$i.txt"; etat="reference ecrite"

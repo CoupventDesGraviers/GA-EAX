@@ -9,7 +9,8 @@
 # Chaque run : EXE 1 <sortie> POP ENFANTS <instance> [--seed g] [options], au plus --max (3) en parallele.
 # Chaque meilleur tour est verifie par valide.py. Une ligne par run est ajoutee a tests/resultats/qualite.csv :
 #   etiquette;instance;graine;longueur;optimum;ecart_%;generations;t_init_s;t_total_s;valide;options
-# puis un resume par instance est affiche.
+# puis un resume par instance est affiche, sur toutes les lignes de cette etiquette (runs precedents compris).
+# Code de sortie 1 si un run de cette etiquette a echoue.
 set -u
 ici="$(cd "$(dirname "$0")" && pwd)"
 PY=${PY:-python}
@@ -39,11 +40,11 @@ un() {  # instance graine
   "$exe" 1 "$o" $pop $enfants "$ici/instances/$i.tsp" "${sg[@]}" "${opts[@]}" > "$o.log" 2> "$o.err"
   local c=$? t1=$(date +%s.%N)
   local opt=$(awk -v i=$i '$1==i{print $2}' "$ici/optima.txt")
-  local r=($(tail -1 "$o"_Result 2>/dev/null))   # essai longueur generations t_init t_total(clock)
+  local r=($(tail -1 "$o"_Result 2>/dev/null))   # essai longueur generations t_init t_total
   local v="non"; "$PY" "$ici/valide.py" "$ici/instances/$i.tsp" "$o"_BestSol > "$o.valide" 2>&1 && v="oui"
   [ $c != 0 ] && v="code=$c"
   local len=${r[1]:-NA}
-  local gap=$(awk -v l=$len -v o=$opt 'BEGIN{ if (l=="NA") print "NA"; else printf "%.4f", 100*(l-o)/o }')
+  local gap=$(awk -v l=$len -v o=$opt 'BEGIN{ if (l=="NA" || o=="") print "NA"; else printf "%.4f", 100*(l-o)/o }')
   echo "$etiq;$i;$g;$len;$opt;$gap;${r[2]:-NA};${r[3]:-NA};$(awk -v a=$t0 -v b=$t1 'BEGIN{printf "%.0f", b-a}');$v;${opts[*]:-}" >> "$csv"
 }
 
@@ -56,5 +57,6 @@ done
 wait
 
 echo "== $etiq (pop $pop, $enfants enfants, graines : $graines, options : ${opts[*]:-aucune})"
-awk -F';' -v e="$etiq" '$1==e{ n[$2]++; s[$2]+=$6; t[$2]+=$9; if(!($2 in m)||$6<m[$2])m[$2]=$6; if($10!="oui")bad[$2]++; liste[$2]=liste[$2]" "$4 }
-  END{ for(i in n) printf "%-9s ecart moyen %.4f %% (min %.4f), temps moyen %.0f s, longueurs :%s%s\n", i, s[i]/n[i], m[i], t[i]/n[i], liste[i], (bad[i]? "  INVALIDES : " bad[i] : "") }' "$csv" | sort
+awk -F';' -v e="$etiq" '$1==e{ n[$2]++; t[$2]+=$9; if($6!="NA"){ k[$2]++; s[$2]+=$6; if(!($2 in m)||$6+0<m[$2])m[$2]=$6+0 }; if($10!="oui"){bad[$2]++; echec=1}; liste[$2]=liste[$2]" "$4 }
+  END{ for(i in n) printf "%-9s ecart moyen %s %% (min %s), temps moyen %.0f s, longueurs :%s%s\n", i, (k[i]? sprintf("%.4f",s[i]/k[i]) : "NA"), (k[i]? sprintf("%.4f",m[i]) : "NA"), t[i]/n[i], liste[i], (bad[i]? "  INVALIDES : " bad[i] : "") | "sort"
+       close("sort"); exit echec }' "$csv"

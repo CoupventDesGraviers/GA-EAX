@@ -11,8 +11,9 @@
 # calcule faux. Chaque run : X 1 <sortie> POP ENFANTS <instance> (graine fixe 1111), un essai complet.
 # On compare les lignes "generation: meilleur moyenne", la ligne de resultat (sans les temps) et le meilleur
 # tour ville par ville ; chaque tour passe par valide.py ; ecart a l'optimum de TSPLIB/solutions.
-# Les sorties sont gardees dans tests/sorties/tsplib/<nom de l'exe>_p<pop>/ : un run deja fait n'est pas
-# relance (--refaire pour le relancer). Au plus PARA (3) processus en parallele, les plus grandes d'abord.
+# Les sorties sont gardees dans tests/sorties/tsplib/<nom de l'exe>_p<pop>[_e<enfants>][_o<options>]/ :
+# un run deja fait n'est pas relance, sauf si l'executable est plus recent que lui (--refaire pour tout
+# relancer). Au plus PARA (3) processus en parallele, les plus grandes d'abord.
 set -u
 ici="$(cd "$(dirname "$0")" && pwd)"
 PY=${PY:-python}
@@ -38,7 +39,16 @@ done
 [ -z "$ref" ] || [ -z "$exe" ] && { echo "usage : tests/tsplib.sh --ref EXE_REF [--ref-autres EXE] EXE ..."; exit 2; }
 [ -z "$refa" ] && refa=$ref
 base="$ici/sorties/tsplib"; inst="$base/inst"; mkdir -p "$inst"
-nom() { local b=$(basename "$1" .exe); echo "${b}_p${pop}"; }
+nom() {
+  local b=$(basename "$1" .exe)_p$pop
+  [ "$enf" != 30 ] && b=${b}_e$enf
+  [ "$1" = "$exe" ] && [ ${#opts[@]} -gt 0 ] && b=${b}_o$(echo "${opts[*]}" | cksum | cut -d' ' -f1)
+  echo "$b"
+}
+for x in "$ref" "$refa"; do
+  [ "$(nom "$x")" = "$(nom "$exe")" ] && { echo "reference et executable teste ont le meme nom ($(nom "$exe")) : sorties confondues, renommer l'un des deux"; exit 2; }
+done
+[ "$ref" != "$refa" ] && [ "$(nom "$ref")" = "$(nom "$refa")" ] && { echo "les deux references ont le meme nom ($(nom "$ref")) : renommer l'une des deux"; exit 2; }
 
 # Liste des instances : "n type nom", triee par taille decroissante.
 champ() { grep -m1 -E "^$1" "$2" | sed -E 's/^[^:]*:[ \t]*//' | tr -d '\r '; }
@@ -55,7 +65,7 @@ done | sort -k1,1nr)
 un() {  # exe instance
   local x=$1 i=$2 d="$base/$(nom "$1")"; local o="$d/$i"
   mkdir -p "$d"
-  [ $refaire = 0 ] && [ -f "$o.txt" ] && [ -f "$o.duree" ] && return
+  [ $refaire = 0 ] && [ -f "$o.txt" ] && [ -f "$o.duree" ] && [ ! "$x" -nt "$o.duree" ] && return
   rm -f "$o"_BestSol "$o"_Result
   local o2=(); [ "$x" = "$exe" ] && o2=("${opts[@]}")
   local t0=$(date +%s.%N)
@@ -96,5 +106,6 @@ while read -r n t i; do
   printf "%-12s %7s %-7s %8s %8s %10s %8s  %s\n" $i $n $t "$(cut -d' ' -f2 "$a.duree")" "$(cut -d' ' -f2 "$b.duree")" "${len:-NA}" $gap "$etat"
 done <<< "$(echo "$table" | sort -k1,1n)"
 echo "identiques : $nid / $ntot"
+[ $ntot = 0 ] && { echo "aucune instance"; echec=1; }
 [ $echec = 0 ] && echo "TSPLIB : OK" || echo "TSPLIB : ECHEC"
 exit $echec

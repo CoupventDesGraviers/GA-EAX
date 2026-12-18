@@ -21,8 +21,6 @@
 #include "kopt.h"
 #endif
 
-#include <stdio.h>
-#include <stdlib.h>
 #include <string>
 
 class TEnvironment {
