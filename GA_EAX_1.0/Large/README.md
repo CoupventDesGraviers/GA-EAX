@@ -158,6 +158,9 @@ Ajoute une ligne par run a `tests/resultats/qualite.csv` (longueur, ecart a l'op
 
 ### Instances
 
+Les instances TSPLIB sont des donnees de tiers, **non couvertes par la licence MIT du depot** : provenance et
+conditions dans [`tests/instances/README.md`](tests/instances/README.md).
+
 `tests/instances/` : copies d'instances de TSPLIB, normalisees au format `MOT : valeur`
 qu'attend le parseur d'origine :
 

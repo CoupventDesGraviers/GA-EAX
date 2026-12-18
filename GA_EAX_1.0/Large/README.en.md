@@ -156,6 +156,9 @@ Default: rl11849, usa13509, d18512 and pla33810 (CEIL_2D), seeds (`--graines`) 1
 
 ### Instances
 
+The TSPLIB instances are third-party data, **not covered by the repository's MIT license**: see
+[`tests/instances/README.md`](tests/instances/README.md) for their origin and terms.
+
 `tests/instances/`: copies of TSPLIB instances, normalized to the `KEYWORD : value` format expected by the
 original parser:
 

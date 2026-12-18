@@ -8,6 +8,9 @@
 > Documentation: [English](GA_EAX_1.0/Large/README.en.md), [French](GA_EAX_1.0/Large/README.md).
 > Measurements (in French): [BILAN.md](GA_EAX_1.0/Large/tests/resultats/BILAN.md).
 
+> **Third-party data.** The TSPLIB instances included for testing are not covered by the MIT license: see
+> [their origin and terms](GA_EAX_1.0/Large/tests/instances/README.md).
+
 > [!IMPORTANT]
 > **AI disclosure.** All the changes made in this fork (code, tests, measurement scripts, documentation, commits
 > and commit messages) were written by an AI, Claude (Anthropic), using Claude Code. The work was guided by
