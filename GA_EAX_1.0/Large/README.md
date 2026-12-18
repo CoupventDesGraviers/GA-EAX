@@ -115,6 +115,16 @@ d'un motif d'octets, puis lance le test de trajectoire pour chaque motif. Une tr
 le motif lit de la memoire non initialisee (c'est ainsi qu'ont ete trouves `fBest_Num_E` et la colonne
 100 de `fEdgeFreq`).
 
+### Programme complet
+
+```bash
+tests/robustesse.sh
+```
+
+Lance le programme entier avec une page memoire interdite juste apres, puis juste avant chaque bloc de `new` (Windows) :
+tout acces hors d'un tableau l'arrete. Verifie aussi le code de sortie quand un resultat ne peut pas etre ecrit, et le
+refus, avec plusieurs essais, d'une population initiale que le run ecraserait.
+
 ### Tests unitaires
 
 ```bash

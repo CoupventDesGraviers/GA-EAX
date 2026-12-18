@@ -3,6 +3,7 @@
 // Construction : voir tests/unitaires/lancer.sh
 #define private public   /* acces aux membres internes de TCross, pour le test seulement */
 #include "../../env.h"
+#include "../../rand.h"
 #undef private
 #include <vector>
 
@@ -10,13 +11,10 @@ int main( int argc, char* argv[] )
 {
   if( argc < 2 ){ fprintf( stderr, "usage : %s instance.tsp\n", argv[0] ); return 2; }
   InitURandom( 1111 );
-  InitSort();
   TEvaluator* ev = new TEvaluator();
   ev->SetInstance( argv[1] );
   int N = ev->Ncity;
-  TKopt* kopt = new TKopt( N );
-  kopt->eval = ev;
-  kopt->SetInvNearList();
+  TKopt* kopt = new TKopt( ev );
   TIndi a, b;
   a.Define( N ); b.Define( N );
   kopt->MakeRandSol( a );
@@ -24,9 +22,7 @@ int main( int argc, char* argv[] )
   ev->TranceLinkOrder( a );
   b = a;
 
-  TCross* cross = new TCross( N );
-  cross->eval = ev;
-  cross->fNumOfPop = 100;
+  TCross* cross = new TCross( ev, 100 );
   TLignes freq;
   freq.Alloc( N, ev->fNearNumMax+1 );
   for( int i = 0; i < N; ++i ) for( int k = 0; k <= ev->fNearNumMax; ++k ) freq[ i ][ k ] = 0;

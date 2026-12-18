@@ -3,6 +3,7 @@
 // Affiche aussi la longueur moyenne.
 #define private public
 #include "../../env.h"
+#include "../../rand.h"
 #undef private
 #include <vector>
 
@@ -48,9 +49,7 @@ int main( int argc, char* argv[] )
     TEvaluator* ev = new TEvaluator();
     ev->SetInstance( argv[ a ] );
     if( ev->Ncity < 200 ){ delete ev; continue; }
-    TKopt* k = new TKopt( ev->Ncity );
-    k->eval = ev;
-    k->SetInvNearList();
+    TKopt* k = new TKopt( ev );
     TIndi t; t.Define( ev->Ncity );
     for( int mode = 0; mode < 2; ++mode ){
       k->fRapide = ( mode == 1 );

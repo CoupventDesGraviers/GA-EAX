@@ -1,11 +1,7 @@
-#ifndef __RAND__
 #include "rand.h"
-#endif
 
-#include <stddef.h>
 #include <vector>
 
-TRandom* tRand = NULL;
 bool gRand30 = false;
 unsigned int gRandState = 1;     /* comme rand() sans srand */
 
@@ -25,7 +21,6 @@ void InitURandom( int seed )
 {
   gRandState = (unsigned int)seed;
   gDrand48State = ( (unsigned long long)( seed & 0xFFFF ) << 32 ) | ( 200ULL << 16 ) | 100ULL;
-  if( tRand == NULL ) tRand = new TRandom();
 }
 
 

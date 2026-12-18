@@ -26,11 +26,9 @@ extern void InitURandom( int seed );
 
 class TRandom {
  public:
-  int Integer( int minNumber, int maxNumber );         /* entier dans [minNumber, maxNumber] */
-  void Permutation( int *array, int numOfElement );    /* permutation aleatoire de 0, ..., numOfElement-1 */
+  static int Integer( int minNumber, int maxNumber );         /* entier dans [minNumber, maxNumber] */
+  static void Permutation( int *array, int numOfElement );    /* permutation aleatoire de 0, ..., numOfElement-1 */
 };
-
-extern TRandom* tRand;
 
 
 #endif

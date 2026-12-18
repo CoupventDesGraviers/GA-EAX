@@ -1,6 +1,4 @@
-#ifndef __EVALUATOR__
 #include "evaluator.h"
-#endif
 
 #include <assert.h>
 #include <stdio.h>
@@ -251,7 +249,7 @@ void TEvaluator::BuildNearListGrid()
 
 /* Longueur du tour, dans indi.fEvaluationValue. Somme sur 64 bits : chaque arete y est comptee deux fois, et un int
    debordait (valeurs fausses) des que la longueur depassait 2^30. */
-void TEvaluator::DoIt( TIndi& indi )
+void TEvaluator::DoIt( TIndi& indi ) const
 {
   long long d = 0;
   for( int i = 0; i < Ncity; ++i )
@@ -266,7 +264,7 @@ void TEvaluator::DoIt( TIndi& indi )
 }
 
 
-void TEvaluator::TranceLinkOrder( TIndi& indi )  // Large
+void TEvaluator::TranceLinkOrder( TIndi& indi ) const  // Large
 {
   for( int i = 0; i < Ncity; ++i )
     for( int j = 0; j < 2; ++j )
@@ -331,8 +329,9 @@ int TEvaluator::GetOrd( int a, int b ) const  // Large
 }
 
 
-/* Ecrit le tour. Si les liens ne forment pas un seul cycle sur toutes les villes : message, rien n'est ecrit, false. */
-bool TEvaluator::WriteTo( FILE* fp, const TIndi& indi ) 
+/* Ecrit le tour. Si les liens ne forment pas un seul cycle sur toutes les villes : message, rien n'est ecrit, false.
+   Longueur ecrite : celle recalculee ici (sinon ReadFrom refuserait le fichier). */
+bool TEvaluator::WriteTo( FILE* fp, const TIndi& indi ) const
 {
   assert( Ncity == indi.fN );
   std::vector<int> Array( Ncity );   /* villes 1..N, numerotation interne */
@@ -351,7 +350,7 @@ bool TEvaluator::WriteTo( FILE* fp, const TIndi& indi )
   if( length < 0 )
     return false;
 
-  fprintf( fp, "%d %d\n", indi.fN, indi.fEvaluationValue );
+  fprintf( fp, "%d %lld\n", indi.fN, length );
   for( int i = 0; i < Ncity; ++i )
     fprintf( fp, "%d ", fHilbert ? fOld[ Array[ i ] - 1 ] + 1 : Array[ i ] );
   fprintf( fp, "\n" ); 
@@ -360,7 +359,7 @@ bool TEvaluator::WriteTo( FILE* fp, const TIndi& indi )
 
 
 /* Lit un tour ; false s'il est absent, incomplet, ou si la longueur annoncee est fausse. */
-bool TEvaluator::ReadFrom( FILE* fp, TIndi& indi )
+bool TEvaluator::ReadFrom( FILE* fp, TIndi& indi ) const
 {
   assert( Ncity == indi.fN );
   std::vector<int> Array( Ncity );

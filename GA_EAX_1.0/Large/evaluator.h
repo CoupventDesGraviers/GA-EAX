@@ -1,9 +1,7 @@
 #ifndef __EVALUATOR__
 #define __EVALUATOR__
 
-#ifndef __INDI__
 #include "indi.h"
-#endif
 
 
 #include <math.h>
@@ -25,16 +23,18 @@ class TEvaluator {
  public:
   TEvaluator();
   ~TEvaluator();
+  TEvaluator( const TEvaluator& ) = delete;
+  TEvaluator& operator = ( const TEvaluator& ) = delete;
   void SetInstance( const char* filename );
   void BuildNearListNaive();             /* listes de voisins, parcours d'origine O(N^2 fNearNumMax) */
   void BuildNearListGrid();              /* memes listes, par une grille */
-  void DoIt( TIndi& indi );
+  void DoIt( TIndi& indi ) const;
   inline int Direct( int i, int j ) const;   // Large
-  void TranceLinkOrder( TIndi& indi );  // Large
+  void TranceLinkOrder( TIndi& indi ) const;  // Large
   int GetOrd( int a, int b ) const;     // Large
 
-  bool WriteTo( FILE* fp, const TIndi& indi );
-  bool ReadFrom( FILE* fp, TIndi& indi );   
+  bool WriteTo( FILE* fp, const TIndi& indi ) const;
+  bool ReadFrom( FILE* fp, TIndi& indi ) const;
   long long TourLength( const std::vector<int>& array ) const;
 
   /* --hilbert (non exact) : villes renumerotees dans l'ordre d'une courbe de Hilbert (villes proches = indices

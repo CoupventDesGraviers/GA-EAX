@@ -1,25 +1,10 @@
 #ifndef __ENVIRONMENT__
 #define __ENVIRONMENT__
 
-#ifndef __INDI__
 #include "indi.h"
-#endif
-
-#ifndef __RAND__
-#include "rand.h"
-#endif
-
-#ifndef __EVALUATOR__
 #include "evaluator.h"
-#endif
-
-#ifndef __CROSS__
 #include "cross.h"
-#endif
-
-#ifndef __KOPT__
 #include "kopt.h"
-#endif
 
 #include <string>
 
@@ -27,6 +12,8 @@ class TEnvironment {
 public:
   TEnvironment(); 
   ~TEnvironment();
+  TEnvironment( const TEnvironment& ) = delete;
+  TEnvironment& operator = ( const TEnvironment& ) = delete;
   void Define();                         /* Define the variables */
 
   void DoIt();                           /* Main procedure of the GA */
@@ -40,9 +27,10 @@ public:
                                             parents. Selection for survival is also performed here. */
   void GetEdgeFreq();                    /* Compute the frequency of the edges of the population */
 
-  void PrintOn( int n, const char* dstFile );   /* Display and write summary of results */
-  void WriteBest( const char* dstFile );        /* Write the best tour */
-  void WritePop( int n, const char* dstFile ); /* Write the population */
+  /* Ces trois fonctions rendent false, et le signalent, si le fichier n'a pas pu etre ecrit. */
+  bool PrintOn( int n, const char* dstFile );   /* Display and write summary of results */
+  bool WriteBest( const char* dstFile );        /* Write the best tour */
+  bool WritePop( int n, const char* dstFile );  /* Write the population */
   void ReadPop( const char* fileName );         /* Read an initial population */
   void WriteCheckpoint();                /* --checkpoint-interval : meilleur tour (+ population) */
   void WritePopSnapshot();               /* --pop-snapshot : population complete, ecriture sure */

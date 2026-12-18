@@ -1,6 +1,4 @@
-#ifndef __INDI__
 #include "indi.h"
-#endif
 
 #include <assert.h>
 #include <string.h>

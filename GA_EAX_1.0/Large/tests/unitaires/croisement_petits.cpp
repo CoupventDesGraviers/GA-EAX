@@ -10,6 +10,7 @@
 #include <string.h>
 #define private public   /* acces aux membres internes de TCross, pour le test seulement */
 #include "../../env.h"
+#include "../../rand.h"
 #undef private
 
 /* gardes : taille en tete, 64 octets connus a la fin, verifies a la liberation */
@@ -79,7 +80,6 @@ static const char* Controle( TEvaluator* ev, TIndi& t )
 int main( int argc, char* argv[] )
 {
   InitURandom( 4321 );
-  InitSort();
   char base[ 4096 ];
   snprintf( base, sizeof( base ), "%s.tsp", argv[ 0 ] );
   const int tailles[] = { 5, 6, 8, 12, 20, 50, 101, 102, 160 }, NP = 8;
@@ -94,9 +94,7 @@ int main( int argc, char* argv[] )
     fclose( fp );
     TEvaluator* ev = new TEvaluator();
     ev->SetInstance( base );
-    TCross* cross = new TCross( N );
-    cross->eval = ev;
-    cross->fNumOfPop = NP;
+    TCross* cross = new TCross( ev, NP );
     TLignes freq, ref;
     freq.Alloc( N, ev->fNearNumMax + 1 ); ref.Alloc( N, ev->fNearNumMax + 1 );
     int nCrois = 0, nAmel = 0, maxPos = 0;
@@ -117,7 +115,7 @@ int main( int argc, char* argv[] )
             std::reverse( v.begin() + a, v.begin() + b + 1 );
           }
         }
-        else tRand->Permutation( v.data(), N );
+        else TRandom::Permutation( v.data(), N );
         Poser( ev, pop[ s ], v );
       }
       Frequences( ev, pop, NP, freq );

@@ -1,6 +1,6 @@
-#ifndef __CROSS__
 #include "cross.h"
-#endif
+#include "rand.h"
+#include "sort.h"
 
 #include <assert.h>
 #include <math.h>
@@ -8,11 +8,19 @@
 #include <stdlib.h>
 
 
-TCross::TCross( int N )
+/* N_near (see Step 5.3 in Section 2.2 of the Online Supplement) : rangs 1 a 9, puis 1 a 49 si rien n'est trouve */
+static const int kNearMax1 = 10, kNearMax2 = 50;
+
+
+TCross::TCross( const TEvaluator* evaluator, int numOfPop )
 {
+  eval = evaluator;
+  fNumOfPop = numOfPop;
+  assert( kNearMax2 <= eval->fNearNumMax + 1 );   /* rangs disponibles dans fNearCity */
+
   fMaxNumOfABcycle = 6000; /* Set an appropriate value (6000 usually is enough) */
 
-  fN = N;
+  fN = eval->Ncity;
 
   /* fBest_Num_E n'est affecte que par Search_Eset (Block2), mais DoIt le lit pour chaque enfant, aussi au
      Stage I : sans initialisation, le test "2 * fBest_Num_E < fDis_AB" du Stage I dependait du contenu du tas.
@@ -165,7 +173,7 @@ void TCross::SetParents( const TIndi& tPa1, const TIndi& tPa2, int flagC[ 10 ], 
 }
 
 
-void TCross::DoIt( TIndi& tKid, TIndi& tPa2, int numOfKids, int flagC[ 10 ], TLignes& fEdgeFreq )
+void TCross::DoIt( TIndi& tKid, const TIndi& tPa2, int numOfKids, int flagC[ 10 ], TLignes& fEdgeFreq )
 {
   int Num;    
   int jnum, centerAB; 
@@ -191,12 +199,12 @@ void TCross::DoIt( TIndi& tKid, TIndi& tPa2, int numOfKids, int flagC[ 10 ], TLi
     Num = fNumOfABcycle;
 
   if( esetType == 1 ){         /* Single-AB */
-    tRand->Permutation( fPermu, fNumOfABcycle );
+    TRandom::Permutation( fPermu, fNumOfABcycle );
   }
   else if( esetType == 2 ){    /* Block2 */
     for( int k =0; k< fNumOfABcycle; ++k )
       fNumOfElementINAB[ k ] = fABcycleL[ fPosi_ABL[k] + 0 ];
-    tSort->Index_B( fNumOfElementINAB, fNumOfABcycle, fPermu );
+    TSort::Index_B( fNumOfElementINAB, fNumOfABcycle, fPermu );
   }
 
 
@@ -345,7 +353,7 @@ void TCross::SetABcycle( const TIndi& tPa1, const TIndi& tPa2, int flagC[ 10 ], 
       case 2:    
 	r=Rand()%2;
 	ci=near_data[pr][fPosiCurr%2+1+2*r];
-	if(r==0) this->Swap(near_data[pr][fPosiCurr%2+1],near_data[pr][fPosiCurr%2+3]);
+	if(r==0) std::swap(near_data[pr][fPosiCurr%2+1],near_data[pr][fPosiCurr%2+3]);
 	break;
       case 3:    
 	ci=near_data[pr][fPosiCurr%2+3];
@@ -363,7 +371,7 @@ void TCross::SetABcycle( const TIndi& tPa1, const TIndi& tPa2, int flagC[ 10 ], 
 	    {                  
 	      if(near_data[st][fPosiCurr%2+1]==pr)
 	      {
-		this->Swap(near_data[ci][fPosiCurr%2+1],near_data[ci][fPosiCurr%2+3]); 
+		std::swap(near_data[ci][fPosiCurr%2+1],near_data[ci][fPosiCurr%2+3]);
 	      }
 	      st_appear = 1;
 	      this->FormABcycle( tPa1, tPa2 );
@@ -376,7 +384,7 @@ void TCross::SetABcycle( const TIndi& tPa1, const TIndi& tPa2, int flagC[ 10 ], 
 	    }
 	    else
 	    {
-	      this->Swap(near_data[ci][fPosiCurr%2+1],near_data[ci][fPosiCurr%2+3]); 
+	      std::swap(near_data[ci][fPosiCurr%2+1],near_data[ci][fPosiCurr%2+3]);
 	      pr_type=2;
 	    }
 	    check_koritsu[st]=fPosiCurr;
@@ -397,13 +405,13 @@ void TCross::SetABcycle( const TIndi& tPa1, const TIndi& tPa2, int flagC[ 10 ], 
 	  check_koritsu[ci]=fPosiCurr;
 	  if(near_data[ci][fPosiCurr%2+1]==pr)
 	  {
-	    this->Swap(near_data[ci][fPosiCurr%2+1],near_data[ci][fPosiCurr%2+3]); 
+	    std::swap(near_data[ci][fPosiCurr%2+1],near_data[ci][fPosiCurr%2+3]);
 	  }
 	  pr_type=2;
 	}
 	else if(check_koritsu[ci]>0)  
 	{
-	  this->Swap(near_data[ci][fPosiCurr%2+1],near_data[ci][fPosiCurr%2+3]); 
+	  std::swap(near_data[ci][fPosiCurr%2+1],near_data[ci][fPosiCurr%2+3]);
 	  if((fPosiCurr-check_koritsu[ci])%2==0)  
 	  {
 	    st_appear = 1;
@@ -417,7 +425,7 @@ void TCross::SetABcycle( const TIndi& tPa1, const TIndi& tPa2, int flagC[ 10 ], 
 	  }
 	  else
 	  {
-	    this->Swap(near_data[ci][(fPosiCurr+1)%2+1],near_data[ci][(fPosiCurr+1)%2+3]); 
+	    std::swap(near_data[ci][(fPosiCurr+1)%2+1],near_data[ci][(fPosiCurr+1)%2+3]);
 	    pr_type=3;
 	  }  
 	}
@@ -596,15 +604,6 @@ void TCross::FormABcycle( const TIndi& tPa1, const TIndi& tPa2 )
 }
 
 
-void TCross::Swap(int &a,int &b)
-{
-  int s;
-  s=a;
-  a=b;
-  b=s;
-}
-
-
 void TCross::ChangeSol( TIndi& tKid, int ABnum, int type )
 {
   int j;
@@ -754,8 +753,7 @@ void TCross::MakeCompleteSol( TIndi& tKid )
 
     max_diff = -999999999;
     aa = -1; bb = -1; a1 = -1; b1 = -1;
-    nearMax = 10; /* N_near (see Step 5.3 in Section 2.2 of the Online Supplement) */
-    /* nearMax must be smaller than or equal to eval->fNearNumMax (evaluator.cpp) */
+    nearMax = kNearMax1;
 
   RESTART:;
     for( int s = 1; s <= numOfElementInCU; ++s )  
@@ -837,11 +835,11 @@ void TCross::MakeCompleteSol( TIndi& tKid )
       }
     }
 
-    if( a1 == -1 && nearMax == 10 ){ /* This value must also be changed if nearMax is chenged above */
-      nearMax = 50;
+    if( a1 == -1 && nearMax == kNearMax1 ){
+      nearMax = kNearMax2;
       goto RESTART;
     }    
-    else if( a1 == -1 && nearMax == 50  )
+    else if( a1 == -1 )
     {       
       int r = RandMod( numOfElementInCU - 1 );
       a = fListOfCenterUnit[ r ];
@@ -966,7 +964,7 @@ void TCross::MakeUnit()
 
   }
 
-  tSort->Sort( fSegPosiList, fNumOfSPL );     
+  TSort::Sort( fSegPosiList, fNumOfSPL );
 
 
   fNumOfSeg = fNumOfSPL;
@@ -1603,7 +1601,7 @@ void TCross::Search_Eset( int centerAB )
       else if( flag_AddDelete == -1 )
 	this->Delete_AB( selected_AB );
       
-      fMoved_AB[ selected_AB ] = nIter + tRand->Integer( 1, tMax ); 
+      fMoved_AB[ selected_AB ] = nIter + TRandom::Integer( 1, tMax );
       assert( best_Num_C == fNum_C );
       fBest_Num_E = fNum_E;
 
@@ -1622,7 +1620,7 @@ void TCross::Search_Eset( int centerAB )
       else if( flag_AddDelete_nt == -1 )
 	this->Delete_AB( selected_AB_nt );
 
-      fMoved_AB[ selected_AB_nt ] = nIter + tRand->Integer( 1, tMax ); 
+      fMoved_AB[ selected_AB_nt ] = nIter + TRandom::Integer( 1, tMax );
     } 
 
     if( flag_AddDelete == 0 )

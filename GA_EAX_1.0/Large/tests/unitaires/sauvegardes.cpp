@@ -1,6 +1,7 @@
 // Fichiers ecrits par TEnvironment : relecture d'un instantane de population, sauvegarde precedente intacte quand
 // l'ecriture echoue, et dossier de sortie absent signale sans plantage (resultat final compris).
 #include "../../env.h"
+#include "../../rand.h"
 #include <string>
 #include <vector>
 #if defined(_WIN32)
@@ -35,7 +36,6 @@ int main( int argc, char* argv[] )
 {
   if( argc < 2 ) return 2;
   InitURandom( 1111 );
-  InitSort();
   const std::string base = std::string( argv[ 0 ] ) + "_sauv", ck = base + "_Checkpoint.tour", pop = base + "_POP_snapshot";
   const std::string fichiers[] = { ck, ck + ".log", ck + ".tmp", pop, pop + ".prev", pop + ".tmp", base + "_POP_0" };
   const int nf = sizeof( fichiers ) / sizeof( fichiers[ 0 ] );
