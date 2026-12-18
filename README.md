@@ -1,7 +1,7 @@
 # GA-EAX
 
 > **About this fork.** Fork of [nagata-yuichi/GA-EAX](https://github.com/nagata-yuichi/GA-EAX). Only
-> `GA_EAX_1.0/Large` is modified, one change per commit: bug fixes, command-line options, and speed-ups that
+> the `Large` version is kept (`GA_EAX_1.0/Large`), modified one change per commit: bug fixes, command-line options, and speed-ups that
 > keep the search trajectory unchanged (identical on 82 of 83 TSPLIB instances, up to 33,810 cities; on the
 > last one, kroB200, the original code crashes intermittently). Non-exact speed-ups are optional and off by
 > default.
@@ -32,3 +32,10 @@ This GA is known as one of the most powerful heuristic algorithms for the travel
 # Usage and description of each file
 
 See the README file in GA_EAX_1.0.
+
+> **No `Normal` version here.** That original README describes two versions and recommends `Normal` for speed. This
+> fork only keeps `Large`, which has been sped up: `Normal` is now probably the slower of the two, except perhaps on a
+> few small instances, where the difference should be small in absolute terms. Total time measured on one machine
+> (population 100, 30 offspring): pr1002 3.5 s with `Normal`, 3.0 s with `Large`; fnl4461 about 50 s and 30 s. `Large`
+> also needs far less memory. If you need `Normal`, get it from
+> [Yuichi Nagata's repository](https://github.com/nagata-yuichi/GA-EAX/tree/main/GA_EAX_1.0/Normal).

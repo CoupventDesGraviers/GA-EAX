@@ -52,9 +52,9 @@ d'un fichier peut ouvrir une issue.
 | [usa13509](https://comopt.ifi.uni-heidelberg.de/software/TSPLIB95/tsp/usa13509.tsp.gz) | Cities in the continental US (contributed by David Applegate and Andre Rohe) |
 | grille1660 | not from TSPLIB: synthetic grid made for this fork / hors TSPLIB : grille synthetique creee pour ce fork |
 
-The instances at the root of `GA_EAX_1.0/Large` and `GA_EAX_1.0/Normal` (att532, eil101, fnl4461, rat575, usa13509)
+The instances at the root of `GA_EAX_1.0/Large` (att532, eil101, fnl4461, rat575, usa13509)
 come from the original GA-EAX repository; they also bear TSPLIB names. / Les instances a la racine de
-`GA_EAX_1.0/Large` et `GA_EAX_1.0/Normal` viennent du depot GA-EAX d'origine ; elles portent aussi des noms de
+`GA_EAX_1.0/Large` viennent du depot GA-EAX d'origine ; elles portent aussi des noms de
 TSPLIB.
 
 Reference: G. Reinelt, "TSPLIB - A Traveling Salesman Problem Library", ORSA Journal on Computing, 3(4), 376-384, 1991.
