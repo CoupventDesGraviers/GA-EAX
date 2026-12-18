@@ -2,6 +2,7 @@
 // listes de voisins par la grille sur des instances aplaties ou a villes confondues.
 #undef NDEBUG
 #include "../../env.h"
+#include "../../rand.h"
 #include <string>
 #include <vector>
 #include <limits.h>
@@ -54,13 +55,12 @@ static std::string Ecrit( TEvaluator* ev, const TIndi& t, bool& ok )
 int main( int, char* argv[] )
 {
   InitURandom( 99 );
-  InitSort();
   base = std::string( argv[ 0 ] ) + ".tmp";
   const char* types[] = { "EUC_2D", "CEIL_2D", "ATT" };
 
   for( int h = 0; h < 2; ++h ) for( int N = 2; N <= 300; N = N < 6 ? N + 1 : N * 3 ){
     TEvaluator* ev = Cree( N, 0, types[ N % 3 ], h == 1 );
-    TKopt* k = new TKopt( N ); k->eval = ev;
+    TKopt* k = new TKopt( ev );
     TIndi t, u; t.Define( N ); u.Define( N );
     bool ok = true, o;
     for( int e = 0; e < 20; ++e ){
@@ -76,7 +76,7 @@ int main( int, char* argv[] )
 
   { /* tours invalides */
     TEvaluator* ev = Cree( 10, 0, "EUC_2D", false );
-    TKopt* k = new TKopt( 10 ); k->eval = ev;
+    TKopt* k = new TKopt( ev );
     TIndi t, u; t.Define( 10 ); u.Define( 10 );
     k->MakeRandSol( t ); ev->DoIt( t );
     const std::string v = std::to_string( t.fEvaluationValue );
@@ -98,7 +98,7 @@ int main( int, char* argv[] )
     TIndi t; t.Define( 6 );
     std::vector<int> a( 6 ); long long best = 0;
     for( int e = 0; e < 1000; ++e ){
-      tRand->Permutation( a.data(), 6 );
+      TRandom::Permutation( a.data(), 6 );
       for( int i = 0; i < 6; ++i ) ++a[ i ];
       const long long d = ev->TourLength( a );
       if( d > INT_MAX || d <= best ) continue;

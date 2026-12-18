@@ -3,6 +3,7 @@
 #undef NDEBUG
 #define private public
 #include "../../env.h"
+#include "../../rand.h"
 #undef private
 #include <vector>
 #include <algorithm>
@@ -42,7 +43,6 @@ static bool Valide( TEvaluator* ev, TIndi& t )
 int main( int, char* argv[] )
 {
   InitURandom( 4321 );
-  InitSort();
   char base[ 4096 ];
   snprintf( base, sizeof( base ), "%s.tsp", argv[ 0 ] );
   const int tailles[] = { 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 16, 17, 25, 30, 45, 49, 50, 51, 99, 101, 102, 160, 400 };
@@ -59,9 +59,7 @@ int main( int, char* argv[] )
     TEvaluator* ev = new TEvaluator();
     ev->SetInstance( base );
     if( cote == 3 && N > 101 ) ev->BuildG7( 0 );   /* N = 400 : candidats G7 de rang 50 et plus */
-    TKopt* k = new TKopt( N );
-    k->eval = ev;
-    k->SetInvNearList();
+    TKopt* k = new TKopt( ev );
     TIndi t; t.Define( N );
     int nEch = 0, err0 = erreurs;
 

@@ -1,17 +1,6 @@
-#ifndef __SORT__
 #include "sort.h"
-#endif
 
-#include <stddef.h>
 #include <algorithm>
-
-TSort* tSort = NULL;
-
-void InitSort( void )
-{
-  if( tSort == NULL ) tSort = new TSort();
-}
-
 
 /* Indices tries par valeur decroissante ; a egalite, indice croissant (la selection de Nagata prenait le premier
    maximum strict). Tri stable en O(n log n) au lieu de la selection en O(n^2) : meme resultat. */

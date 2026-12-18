@@ -109,6 +109,16 @@ Rebuilds the program with `tests/memoire/remplir.cpp`, which fills all memory al
 pattern, then runs the trajectory test for each pattern. A trajectory that changes with the pattern reads
 uninitialized memory (this is how `fBest_Num_E` and column 100 of `fEdgeFreq` were found).
 
+### Whole program
+
+```bash
+tests/robustesse.sh
+```
+
+Runs the whole program with a forbidden memory page right after, then right before each block from `new` (Windows): any
+access outside an array stops it. Also checks the exit code when a result cannot be written, and that, with several
+trials, an initial population that the run would overwrite is refused.
+
 ### Unit tests
 
 ```bash

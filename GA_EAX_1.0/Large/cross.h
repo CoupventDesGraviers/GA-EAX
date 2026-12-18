@@ -3,35 +3,23 @@
 #include <vector>
 #include <utility>
 
-#ifndef __RAND__
-#include "rand.h"
-#endif
-
-#ifndef __SORT__
-#include "sort.h"
-#endif
-
-#ifndef __INDI__
 #include "indi.h"
-#endif
-
-#ifndef __EVALUATOR__
 #include "evaluator.h"
-#endif
 
 
 class TCross {
 public:
-  TCross( int N );
+  TCross( const TEvaluator* evaluator, int numOfPop );   /* evaluator : instance deja lue */
+  TCross( const TCross& ) = delete;
+  TCross& operator = ( const TCross& ) = delete;
   ~TCross();
   void SetParents( const TIndi& tPa1, const TIndi& tPa2,     /* Set information of the parent tours */
 		   int flagC[ 10 ], int numOfKids ); 
-  void DoIt( TIndi& tKid, TIndi& tPa2, int numOfKids,        /* Main procedure of EAX */
+  void DoIt( TIndi& tKid, const TIndi& tPa2, int numOfKids,        /* Main procedure of EAX */
 	     int flagC[ 10 ], TLignes& fEdgeFreq ); 
   void SetABcycle( const TIndi& parent1, const TIndi& parent2, /* Step 2 of EAX */
 		   int flagC[ 10 ], int numOfKids );
   void FormABcycle( const TIndi& tPa1, const TIndi& tPa2 );     /* Store an AB-cycle found */
-  void Swap(int &a,int &b);                             /* Swap */ 
   void ChangeSol( TIndi& tKid, int ABnum, int type );   /* Apply an AB-cycle to an intermediate solution */
   void MakeCompleteSol( TIndi& tKid );                  /* Step 5 of EAX */
   void MakeUnit();                                      /* Step 5-1 of EAX */ 
@@ -47,7 +35,7 @@ public:
 
   void CheckValid( TIndi& indi );                               /* For debug */
 
-  TEvaluator* eval;			 
+  const TEvaluator* eval;
   int fNumOfPop;
   
 private:

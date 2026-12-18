@@ -1,6 +1,5 @@
-#ifndef __ENVIRONMENT__
 #include "env.h"
-#endif
+#include "rand.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -48,6 +47,7 @@ TEnvironment::~TEnvironment()
 
 void TEnvironment::Define()
 {
+  if( fHilbert ) gRand30 = true;   /* sinon les departs Rand() % n < 32768 tombent dans une seule zone du plan */
   fEvaluator->fHilbert = fHilbert;
   fEvaluator->SetInstance( fFileNameTSP );
   if( fGraphFile ) fEvaluator->LoadGraph( fGraphFile, fG7Min > 0 ? fG7Min : 0 );
@@ -62,13 +62,9 @@ void TEnvironment::Define()
 
   tBest.Define( N );
 
-  tCross = new TCross( N );
-  tCross->eval = fEvaluator;                 
-  tCross->fNumOfPop = fNumOfPop;             
+  tCross = new TCross( fEvaluator, fNumOfPop );
 
-  tKopt = new TKopt( N );
-  tKopt->eval = fEvaluator;
-  tKopt->SetInvNearList();
+  tKopt = new TKopt( fEvaluator );
   tKopt->fRapide = fKoptRapide;
 
   fEdgeFreq.Alloc( N, fEvaluator->fNearNumMax+1 ); // Large
@@ -199,7 +195,7 @@ void TEnvironment::InitPop()
 void TEnvironment::SelectForMating()
 {
   /* fIndexForMating[] <-- a random permutation of 0, ..., fNumOfPop-1 */
-  tRand->Permutation( fIndexForMating, fNumOfPop );
+  TRandom::Permutation( fIndexForMating, fNumOfPop );
   fIndexForMating[ fNumOfPop ] = fIndexForMating[ 0 ];
 }
 
@@ -264,7 +260,7 @@ static bool FermeSortie( FILE* fp, const std::string& name )
 }
 
 
-void TEnvironment::PrintOn( int n, const char* dstFile ) 
+bool TEnvironment::PrintOn( int n, const char* dstFile )
 {
   const int timeInit = (int)( fWallInit - fWallStart ), timeAll = (int)( fWallEnd - fWallStart );
 
@@ -273,19 +269,19 @@ void TEnvironment::PrintOn( int n, const char* dstFile )
 
   const std::string name = std::string( dstFile ) + "_Result";
   FILE* fp = OuvreSortie( name, "a" );
-  if( fp == NULL ) return;
+  if( fp == NULL ) return false;
   fprintf( fp, "%d %d %d %d %d\n", n, tBest.fEvaluationValue, fCurNumOfGen, timeInit, timeAll );
-  FermeSortie( fp, name );
+  return FermeSortie( fp, name );
 }
 
 
-void TEnvironment::WriteBest( const char* dstFile ) 
+bool TEnvironment::WriteBest( const char* dstFile )
 {
   const std::string name = std::string( dstFile ) + "_BestSol";
   FILE* fp = OuvreSortie( name, "a" );
-  if( fp == NULL ) return;
-  fEvaluator->WriteTo( fp, tBest );
-  FermeSortie( fp, name );
+  if( fp == NULL ) return false;
+  const bool ok = fEvaluator->WriteTo( fp, tBest );
+  return FermeSortie( fp, name ) && ok;
 }
 
 
@@ -315,12 +311,12 @@ static bool RenameTmp( const std::string& name )
 }
 
 
-void TEnvironment::WritePop( int n, const char* dstFile ) 
+bool TEnvironment::WritePop( int n, const char* dstFile )
 {
   const std::string name = std::string( dstFile ) + "_POP_" + std::to_string( n );
-  if( !this->WriteTmp( name, tCurPop, fNumOfPop ) ) return;
+  if( !this->WriteTmp( name, tCurPop, fNumOfPop ) ) return false;
   remove( name.c_str() );
-  RenameTmp( name );
+  return RenameTmp( name );
 }
 
 

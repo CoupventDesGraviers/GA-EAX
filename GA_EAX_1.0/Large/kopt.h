@@ -2,26 +2,15 @@
 #define __KOPT__
 #include <vector>
 
-#ifndef __RAND__
-#include "rand.h"
-#endif
-
-#ifndef __SORT__
-#include "sort.h"
-#endif
-
-#ifndef __INDI__
 #include "indi.h"
-#endif
-
-#ifndef __EVALUATOR__
 #include "evaluator.h"
-#endif
 
 
 class TKopt {
 public:
-  TKopt( int N );
+  TKopt( const TEvaluator* evaluator );   /* instance deja lue, graphe G7 compris s'il y en a un */
+  TKopt( const TKopt& ) = delete;
+  TKopt& operator = ( const TKopt& ) = delete;
   ~TKopt();
   void SetInvNearList();
   void TransIndiToTree( TIndi& indi );
@@ -41,12 +30,11 @@ public:
   void CheckDetail();               /* controles de la structure : tests/unitaires/segments_2opt.cpp */
   void CheckValid();
 
-  void Swap(int &a,int &b);
   int Turn( int orient );
 
   void MakeRandSol( TIndi& indi );      /* Set a random tour */
 
-  TEvaluator* eval;
+  const TEvaluator* eval;
 
 private:
   int fN;

@@ -1,12 +1,13 @@
-#ifndef __ENVIRONMENT__
 #include "env.h"
-#endif
+#include "rand.h"
 
 #include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <filesystem>
 #include <string>
+#include <vector>
 
 /* usage : jikken <essais> <prefixe> <N_pop> <N_ch> <instance.tsp> [population initiale] [options]
    options :
@@ -67,6 +68,27 @@ static void VerifieSortie( const char* dstFile )
 }
 
 
+/* Chaque essai relit la population initiale : avec plusieurs essais, aucun fichier ecrit avant le dernier ne doit
+   etre ce fichier (les essais suivants partiraient d'une population deja evoluee). */
+static void VerifieInitPop( const char* initPop, const char* dstFile, int essais, bool writePop, bool popSnapshot )
+{
+  const std::string base = std::string( dstFile ) + "_POP_";
+  std::vector<std::string> sorties;
+  for( int n = 0; writePop && n < essais - 1; ++n ) sorties.push_back( base + std::to_string( n ) );
+  if( popSnapshot && essais > 1 ){
+    sorties.push_back( base + "snapshot" );
+    sorties.push_back( base + "snapshot.prev" );
+  }
+  for( const std::string& s : sorties ){
+    std::error_code ec;
+    if( std::filesystem::equivalent( initPop, s, ec ) ){
+      fprintf( stderr, "%s : population initiale de tous les essais, mais serait ecrasee par ce run\n", initPop );
+      exit( 2 );
+    }
+  }
+}
+
+
 int main( int argc, char* argv[] )
 {
   if( argc < 6 )
@@ -108,10 +130,8 @@ int main( int argc, char* argv[] )
       gEnv->fG7Min = Entier( argv[++a], "--g7-min", 0 );
     else if( strcmp( argv[a], "--graph" ) == 0 && a + 1 < argc )
       gEnv->fGraphFile = argv[++a];
-    else if( strcmp( argv[a], "--hilbert" ) == 0 ){
+    else if( strcmp( argv[a], "--hilbert" ) == 0 )
       gEnv->fHilbert = true;
-      gRand30 = true;     /* sinon les departs Rand() % n < 32768 tombent dans une seule zone du plan */
-    }
     else if( strcmp( argv[a], "--rand30" ) == 0 )
       gRand30 = true;
     else if( strcmp( argv[a], "--2opt-rapide" ) == 0 )
@@ -139,22 +159,23 @@ int main( int argc, char* argv[] )
   }
 
   VerifieSortie( dstFile );
+  if( gEnv->fFileNameInitPop != NULL )
+    VerifieInitPop( gEnv->fFileNameInitPop, dstFile, maxNumOfTrial, writePop, popSnapshot );
 
   InitURandom( seed );   /* 1111 : graine fixe du code d'origine */
-  InitSort();     /* tSort restait NULL : ses methodes etaient appelees sur un pointeur nul */
 
   gEnv->Define();
-  
+
+  bool ok = true;     /* un resultat non ecrit est signale aussi par le code de sortie */
   for( int n = 0; n < maxNumOfTrial; ++n )
   { 
     gEnv->DoIt();
 
-    gEnv->PrintOn( n, dstFile );       
-    gEnv->WriteBest( dstFile );  
-    if( writePop )
-      gEnv->WritePop( n, dstFile );
+    if( !gEnv->PrintOn( n, dstFile ) ) ok = false;
+    if( !gEnv->WriteBest( dstFile ) ) ok = false;
+    if( writePop && !gEnv->WritePop( n, dstFile ) ) ok = false;
   }
 
   delete gEnv;
-  return 0;
+  return ok ? 0 : 1;
 }
