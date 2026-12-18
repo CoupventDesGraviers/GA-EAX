@@ -95,8 +95,6 @@ private:
   int *fCenterUnit;         
   int fNumOfElementInCU;    
   int *fListOfCenterUnit;   
-  int fNumOfSegForCenter;   
-  int *fSegForCenter;       
 
   int *fGainAB;             
   int fGainModi;            
