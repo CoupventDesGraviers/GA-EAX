@@ -13,7 +13,7 @@
 #include "evaluator.h"
 #endif
 
-#ifndef __Cross__
+#ifndef __CROSS__
 #include "cross.h"
 #endif
 

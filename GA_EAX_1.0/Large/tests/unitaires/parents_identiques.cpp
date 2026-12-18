@@ -38,7 +38,7 @@ int main( int argc, char* argv[] )
     for( int k = 0; k < cross->fMaxNumOfABcycle; ++k ) cross->fNumOfElementINAB[ k ] = -2000000000;
     int avant = a.fEvaluationValue;
     cross->SetParents( a, b, flagC, 30 );
-    cross->DoIt( a, b, 30, 1, flagC, freq );
+    cross->DoIt( a, b, 30, flagC, freq );
     bool memes = ( a.fEvaluationValue == avant );
     for( int i = 0; i < N; ++i )
       if( a.fLink[ i ][ 0 ] != b.fLink[ i ][ 0 ] || a.fLink[ i ][ 1 ] != b.fLink[ i ][ 1 ] ) memes = false;

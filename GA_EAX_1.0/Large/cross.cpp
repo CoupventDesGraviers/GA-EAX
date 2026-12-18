@@ -1,4 +1,4 @@
-#ifndef __Cross__
+#ifndef __CROSS__
 #include "cross.h"
 #endif
 
@@ -17,8 +17,11 @@ TCross::TCross( int N )
 
   near_data = new int [ fN ][ 5 ];
 
-  fABcycleL = new int [ fN * 3 ];
-  fPosi_ABL = new int [ fN * 3 ];
+  /* Un cycle AB de cem aretes occupe cem + 4 cases. Au plus 2N aretes en tout et cem >= 4, donc au plus N/2 cycles
+     et 2N + 4 * N/2 = 4N cases. (3N chez Nagata : depasse quand les cycles ont moins de 8 aretes en moyenne et que
+     les parents n'ont presque aucune arete commune ; voir tests/unitaires/croisement_petits.cpp.) */
+  fABcycleL = new int [ fN * 4 ];
+  fPosi_ABL = new int [ fN ];
 
   koritsu = new int [ fN ];
   bunki = new int [ fN ];
@@ -47,7 +50,6 @@ TCross::TCross( int N )
   fGainAB = new int [ fN ]; 
   fModiEdge = new int [ fN ][ 4 ];
   fBestModiEdge = new int [ fN ][ 4 ];
-  fAppliedCylce = new int [ fN ];
   fBestAppliedCylce = new int [ fN ];
   // Speed Up End
 
@@ -62,7 +64,7 @@ TCross::TCross( int N )
   fMoved_AB = new int [ fN ];
   fABcycleInEset = new int [ fMaxNumOfABcycle ];
 
-  fABcycleLOrd = new int [ fN * 3 ][ 2 ];          // Large
+  fABcycleLOrd = new int [ fN * 4 ][ 2 ];          // Large
 
   fModiEdgeOrd = new int [ fN ][ 4 ][ 2 ];          // Large
 
@@ -104,7 +106,6 @@ TCross::~TCross()
 
   delete [] fModiEdge;
   delete [] fBestModiEdge;
-  delete [] fAppliedCylce;
   delete [] fBestAppliedCylce;
   // Speed Up End
 
@@ -125,7 +126,7 @@ TCross::~TCross()
 }
 
 
- void TCross::SetParents( const TIndi& tPa1, const TIndi& tPa2, int flagC[ 10 ], int numOfKids )
+void TCross::SetParents( const TIndi& tPa1, const TIndi& tPa2, int flagC[ 10 ], int numOfKids )
 {
   this->SetABcycle( tPa1, tPa2, flagC, numOfKids ); 
   
@@ -154,14 +155,12 @@ TCross::~TCross()
   assert( next == st );
 
   if( flagC[ 1 ] == 2 ){           /* Block2 */
-    fTmax = 10;                    /* Block2 */
-    fMaxStag = 20;                 /* Block2 (1:Greedy LS, 20:Tabu Search) */
     this->SetWeight( tPa1, tPa2 ); /* Block2 */
   }
 }
 
 
-void TCross::DoIt( TIndi& tKid, TIndi& tPa2, int numOfKids, int flagP, int flagC[ 10 ], TLignes& fEdgeFreq )
+void TCross::DoIt( TIndi& tKid, TIndi& tPa2, int numOfKids, int flagC[ 10 ], TLignes& fEdgeFreq )
 {
   int Num;    
   int jnum, centerAB; 
@@ -170,17 +169,16 @@ void TCross::DoIt( TIndi& tKid, TIndi& tPa2, int numOfKids, int flagP, int flagC
   double pointMax, point;
   double DLoss;
 
-  fEvalType = flagC[ 0 ];              /* 1:Greedy, 2:---, 3:---, 4:Entropy */
-  fEsetType = flagC[ 1 ];              /* 1:Single-AB, 2:Block2 */
+  const int evalType = flagC[ 0 ];              /* 1:Greedy, 2:---, 3:---, 4:Entropy */
+  const int esetType = flagC[ 1 ];              /* 1:Single-AB, 2:Block2 */
 
-  assert( fEvalType == 1 || fEvalType == 4 );
-  assert( fEsetType == 1 || fEsetType == 2 );
+  assert( evalType == 1 || evalType == 4 );
+  assert( esetType == 1 || esetType == 2 );
 
   /* Parents identiques : aucun cycle AB, rien a recombiner. Sans ce test, Block2 trie un tableau vide et
      TSort::Index_B lit fNumOfElementINAB[0], reste d'un appel precedent (assertion, ou valeur arbitraire). */
   if( fNumOfABcycle == 0 ){
     fNumOfGeneratedCh = 0;
-    fFlagImp = 0;
     return;
   }
 
@@ -189,10 +187,10 @@ void TCross::DoIt( TIndi& tKid, TIndi& tPa2, int numOfKids, int flagP, int flagC
   else 
     Num = fNumOfABcycle;
 
-  if( fEsetType == 1 ){         /* Single-AB */
+  if( esetType == 1 ){         /* Single-AB */
     tRand->Permutation( fPermu, fNumOfABcycle, fNumOfABcycle ); 
   }
-  else if( fEsetType == 2 ){    /* Block2 */
+  else if( esetType == 2 ){    /* Block2 */
     for( int k =0; k< fNumOfABcycle; ++k )
       fNumOfElementINAB[ k ] = fABcycleL[ fPosi_ABL[k] + 0 ];
     tSort->Index_B( fNumOfElementINAB, fNumOfABcycle, fPermu, fNumOfABcycle );
@@ -202,18 +200,16 @@ void TCross::DoIt( TIndi& tKid, TIndi& tPa2, int numOfKids, int flagP, int flagC
   fNumOfGeneratedCh = 0;
   pointMax = 0.0;
   BestGain = 0;       
-  fFlagImp = 0;  
+  int flagImp = 0;  
 
   for( int j =0; j < Num; ++j )
   { 
     fNumOfABcycleInEset = 0;
-    if( fEsetType == 1 ){         /* Single-AB */
-      jnum = fPermu[ j ];
-      fABcycleInEset[ fNumOfABcycleInEset++ ] = jnum; 
+    if( esetType == 1 ){         /* Single-AB */
+      fABcycleInEset[ fNumOfABcycleInEset++ ] = fPermu[ j ]; 
     }
-    else if( fEsetType == 2 ){    /* Block2 */
-      jnum = fPermu[ j ];
-      centerAB = jnum;
+    else if( esetType == 2 ){    /* Block2 */
+      centerAB = fPermu[ j ];
       for( int s = 0; s < fNumOfABcycle; ++s ){ 
 	if( s == centerAB )
 	  fABcycleInEset[ fNumOfABcycleInEset++ ] = s; 
@@ -233,11 +229,9 @@ void TCross::DoIt( TIndi& tKid, TIndi& tPa2, int numOfKids, int flagP, int flagC
     gain = 0;               
     fNumOfModiEdge = 0;	    
 
-    fNumOfAppliedCycle = fNumOfABcycleInEset; 
-    for( int k = 0; k < fNumOfAppliedCycle; ++k ){   
-      fAppliedCylce[ k ] = fABcycleInEset[ k ]; 
-      jnum = fAppliedCylce[ k ];
-      this->ChangeSol( tKid, jnum, flagP );
+    for( int k = 0; k < fNumOfABcycleInEset; ++k ){   
+      jnum = fABcycleInEset[ k ];
+      this->ChangeSol( tKid, jnum, 1 );
       gain += fGainAB[ jnum ];                       
     }
 
@@ -247,7 +241,7 @@ void TCross::DoIt( TIndi& tKid, TIndi& tPa2, int numOfKids, int flagP, int flagC
     
     ++fNumOfGeneratedCh;
 
-    if( fEvalType == 1 )       /* Greedy */
+    if( evalType == 1 || gain <= 0 )   /* Greedy ; ou enfant jamais retenu (point <= 0) : entropie inutile */
       DLoss = 1.0;
     else                       /* 4 (verifie en tete de DoIt) : Entropy preservation */
       DLoss = this->Cal_ENT_Loss( fEdgeFreq );             
@@ -261,11 +255,11 @@ void TCross::DoIt( TIndi& tKid, TIndi& tPa2, int numOfKids, int flagP, int flagC
 			     tKid.fEvaluationValue != tPa2.fEvaluationValue ) ){   
       pointMax = point;
       BestGain = gain;        
-      fFlagImp = 1;  
+      flagImp = 1;  
 
-      fNumOfBestAppliedCycle = fNumOfAppliedCycle;
+      fNumOfBestAppliedCycle = fNumOfABcycleInEset;
       for( int s = 0; s < fNumOfBestAppliedCycle; ++s )
-	fBestAppliedCylce[ s ] = fAppliedCylce[ s ];
+	fBestAppliedCylce[ s ] = fABcycleInEset[ s ];
       
       fNumOfBestModiEdge = fNumOfModiEdge;	  	
       for( int s = 0; s < fNumOfBestModiEdge; ++s ){
@@ -281,7 +275,7 @@ void TCross::DoIt( TIndi& tKid, TIndi& tPa2, int numOfKids, int flagP, int flagC
     tKid.fEvaluationValue = tKid.fEvaluationValue + gain;
   }
 
-  if( fFlagImp == 1 ){      
+  if( flagImp == 1 ){      
     this->GoToBest( tKid ); 
     tKid.fEvaluationValue = tKid.fEvaluationValue - BestGain;
     this->IncrementEdgeFreq( fEdgeFreq );
@@ -291,6 +285,9 @@ void TCross::DoIt( TIndi& tKid, TIndi& tPa2, int numOfKids, int flagP, int flagC
 
 void TCross::SetABcycle( const TIndi& tPa1, const TIndi& tPa2, int flagC[ 10 ], int numOfKids )
 {
+  int r, st, ci, pr;
+  int flag_st, flag_circle, pr_type;
+
   fSPosi_ABL = 0;             // Large
 
   bunki_many=0; koritsu_many=0;
@@ -481,7 +478,6 @@ LLL: ;
 
 void TCross::FormABcycle( const TIndi& tPa1, const TIndi& tPa2 )
 {
-  int j;
   int st_count;
   int edge_type;
   int st,ci, stock;
@@ -578,7 +574,7 @@ void TCross::FormABcycle( const TIndi& tPa1, const TIndi& tPa2 )
   
   fC[ cem ] = fC[ 0 ]; 
   diff = 0;
-  for( j = 0; j < cem/2; ++j ) 
+  for( int j = 0; j < cem/2; ++j ) 
   {
     c = fABcycleL[ fSPosi_ABL + 2*j+2 ]; // Large
     k = fABcycleLOrd[ fSPosi_ABL + 2*j+2 ][ 1 ];
@@ -667,7 +663,7 @@ void TCross::ChangeSol( TIndi& tKid, int ABnum, int type )
       LinkBPosi[ po_r2 ][ 0 ] = po_b2; 
     }
   }
-  else if( type == 2 )
+  else if( type == 2 )   /* annulation : ni fSegPosiList ni LinkBPosi, que MakeUnit relit de l'enfant suivant seulement */
   {   
     for(j=0;j<cem/2;j++)
     {                           
@@ -692,27 +688,6 @@ void TCross::ChangeSol( TIndi& tKid, int ABnum, int type )
 	tKid.fLink[r2][1] = b2;   
 	tKid.fOrder[r2][1] = fABcycleLOrd[posi + cem+4-(3+2*j)][0]; // Large
       }
-
-      po_r1 = fInv[ r1 ];
-      po_r2 = fInv[ r2 ];
-      po_b1 = fInv[ b1 ];
-      po_b2 = fInv[ b2 ];
-    
-      if( po_r1 == 0 && po_r2 == fN-1 )
-	fSegPosiList[ fNumOfSPL++ ] = po_r1;
-      else if( po_r1 == fN-1 && po_r2 == 0 )
-	fSegPosiList[ fNumOfSPL++ ] = po_r2;
-      else if( po_r1 < po_r2 )
-	fSegPosiList[ fNumOfSPL++ ] = po_r2;
-      else if( po_r2 < po_r1 )
-	fSegPosiList[ fNumOfSPL++ ] = po_r1;
-      else
-	assert( 1 == 2 );
-      
-      LinkBPosi[ po_r1 ][ 1 ] = LinkBPosi[ po_r1 ][ 0 ];
-      LinkBPosi[ po_r2 ][ 1 ] = LinkBPosi[ po_r2 ][ 0 ];
-      LinkBPosi[ po_r1 ][ 0 ] = po_b1; 
-      LinkBPosi[ po_r2 ][ 0 ] = po_b2; 
     }
   }
 }
@@ -735,6 +710,7 @@ void TCross::MakeCompleteSol( TIndi& tKid )
 
   while( fNumOfUnit != 1 )
   {    
+    center_un = -1;
     min_unit_city = fN + 12345;
     for( int u = 0; u < fNumOfUnit; ++u ) 
     {
@@ -756,13 +732,13 @@ void TCross::MakeCompleteSol( TIndi& tKid )
 
     curr = -1;
     next = st;
-    fNumOfElementInCU = 0;
+    int numOfElementInCU = 0;
     while(1){ 
       pre = curr;
       curr = next;
       fCenterUnit[ curr ] = 1;     
-      fListOfCenterUnit[ fNumOfElementInCU ] = curr;
-      ++fNumOfElementInCU;
+      fListOfCenterUnit[ numOfElementInCU ] = curr;
+      ++numOfElementInCU;
 
       if( tKid.fLink[ curr ][ 0 ] != pre )
 	next = tKid.fLink[ curr ][ 0 ];
@@ -771,18 +747,18 @@ void TCross::MakeCompleteSol( TIndi& tKid )
 
       if( next == st ) break;
     }       
-    fListOfCenterUnit[ fNumOfElementInCU ] = fListOfCenterUnit[ 0 ];
-    fListOfCenterUnit[ fNumOfElementInCU+1 ] = fListOfCenterUnit[ 1 ];
+    fListOfCenterUnit[ numOfElementInCU ] = fListOfCenterUnit[ 0 ];
+    fListOfCenterUnit[ numOfElementInCU+1 ] = fListOfCenterUnit[ 1 ];
 
-    assert( fNumOfElementInCU == fNumOfElementInUnit[ center_un ] );
+    assert( numOfElementInCU == fNumOfElementInUnit[ center_un ] );
 
     max_diff = -999999999;
-    a1 = -1; b1 = -1;
+    aa = -1; bb = -1; a1 = -1; b1 = -1;
     nearMax = 10; /* N_near (see Step 5.3 in Section 2.2 of the Online Supplement) */
-    /* nearMax must be smaller than or equal to eva->fNearNumMax (kopt.cpp ) */
+    /* nearMax must be smaller than or equal to eval->fNearNumMax (evaluator.cpp) */
 
   RESTART:;
-    for( int s = 1; s <= fNumOfElementInCU; ++s )  
+    for( int s = 1; s <= numOfElementInCU; ++s )  
     { 
       a = fListOfCenterUnit[ s ];
 
@@ -867,7 +843,7 @@ void TCross::MakeCompleteSol( TIndi& tKid )
     }    
     else if( a1 == -1 && nearMax == 50  )
     {       
-      int r = RandMod( fNumOfElementInCU - 1 );
+      int r = RandMod( numOfElementInCU - 1 );
       a = fListOfCenterUnit[ r ];
       b = fListOfCenterUnit[ r+1 ];
       for( j = 0; j < fN; ++j )
@@ -962,7 +938,7 @@ void TCross::MakeCompleteSol( TIndi& tKid )
     fNumOfElementInUnit[ select_un ] = fNumOfElementInUnit[ fNumOfUnit - 1 ];
     --fNumOfUnit;
 
-    for( int s = 0; s < fNumOfElementInCU; ++s ){
+    for( int s = 0; s < numOfElementInCU; ++s ){
       c = fListOfCenterUnit[ s ];
       fCenterUnit[ c ] = 0;
     }
@@ -1085,12 +1061,6 @@ void TCross::BackToPa1( TIndi& tKid )
   int aa, bb, a1, b1; 
   int jnum;
 
-  /* fSegPosiList ne sert qu'a MakeUnit, apres l'application des cycles. Chez Nagata, fNumOfSPL n'etait pas
-     remis a zero ici : les ChangeSol de BackToPa1 puis de GoToBest ajoutaient leurs positions a la suite
-     (jusqu'a ~3N entrees pour N cases), ecritures hors du tableau jamais relues mais qui ecrasaient le bloc
-     voisin du tas (detecte a la liberation sur eil51, berlin52, pr76, pr107). */
-  fNumOfSPL = 0;
-
   for( int s = fNumOfModiEdge -1; s >= 0; --s ){ 
     aa = fModiEdge[ s ][ 0 ];
     bb = fModiEdge[ s ][ 1 ];  
@@ -1131,8 +1101,8 @@ void TCross::BackToPa1( TIndi& tKid )
     }
   }
   
-  for( int s = 0; s < fNumOfAppliedCycle; ++s ){
-    jnum = fAppliedCylce[ s ];
+  for( int s = 0; s < fNumOfABcycleInEset; ++s ){
+    jnum = fABcycleInEset[ s ];
     this->ChangeSol( tKid, jnum, 2 );
   }
 }
@@ -1143,8 +1113,8 @@ void TCross::GoToBest( TIndi& tKid )
   int aa, bb, a1, b1; 
   int jnum;
 
-  /* fSegPosiList ne sert qu'a MakeUnit, apres l'application des cycles. Chez Nagata, fNumOfSPL n'etait pas
-     remis a zero ici : les ChangeSol de BackToPa1 puis de GoToBest ajoutaient leurs positions a la suite
+  /* fSegPosiList ne sert qu'a MakeUnit, apres l'application des cycles. Chez Nagata, fNumOfSPL n'etait jamais remis
+     a zero entre MakeUnit et ici : les ChangeSol de BackToPa1 puis de GoToBest ajoutaient leurs positions a la suite
      (jusqu'a ~3N entrees pour N cases), ecritures hors du tableau jamais relues mais qui ecrasaient le bloc
      voisin du tas (detecte a la liberation sur eil51, berlin52, pr76, pr107). */
   fNumOfSPL = 0;
@@ -1280,8 +1250,8 @@ double TCross::Cal_ENT_Loss( TLignes& fEdgeFreq ) // Large Large Large
   
   DLoss = 0;
   // AB-cycle
-  for( int s = 0; s < fNumOfAppliedCycle; ++s ){
-    jnum = fAppliedCylce[ s ];
+  for( int s = 0; s < fNumOfABcycleInEset; ++s ){
+    jnum = fABcycleInEset[ s ];
     
     posi = fPosi_ABL[jnum];   // Large
     cem = fABcycleL[ posi + 0 ];
@@ -1391,8 +1361,8 @@ double TCross::Cal_ENT_Loss( TLignes& fEdgeFreq ) // Large Large Large
   DLoss = -DLoss;  
   
   // restore EdgeFreq
-  for( int s = 0; s < fNumOfAppliedCycle; ++s ){
-    jnum = fAppliedCylce[ s ];
+  for( int s = 0; s < fNumOfABcycleInEset; ++s ){
+    jnum = fABcycleInEset[ s ];
 
     posi = fPosi_ABL[jnum];   // Large
     cem = fABcycleL[ posi + 0 ];
@@ -1564,6 +1534,8 @@ void TCross::Search_Eset( int centerAB )
   int flag_AddDelete, flag_AddDelete_nt;
   int selected_AB, selected_AB_nt;
   int jnum;
+  const int tMax = 10;       /* duree tabou maximale */
+  const int maxStag = 20;    /* 1:Greedy LS, 20:Tabu Search */
 
   fNum_C = 0;  // Number of C nodes in E-set
   fNum_E = 0;  // Number of Edges in E-set 
@@ -1580,7 +1552,7 @@ void TCross::Search_Eset( int centerAB )
     jnum = fABcycleInEset[ s ];
     this->Add_AB( jnum );
   }
-  fBest_Num_C = fNum_C;
+  int best_Num_C = fNum_C;
   fBest_Num_E = fNum_E;
   
   stagImp = 0;
@@ -1597,10 +1569,10 @@ void TCross::Search_Eset( int centerAB )
       if( fUsedAB[ s1 ] == 0 && fWeight_SR[ s1 ] > 0 )
       {
 	delta_weight = fWeight_C[ s1 ] - 2 * fWeight_SR[ s1 ];   
-	if( fNum_C + delta_weight < fBest_Num_C ){
+	if( fNum_C + delta_weight < best_Num_C ){
 	  selected_AB = s1;
 	  flag_AddDelete = 1;
-	  fBest_Num_C = fNum_C + delta_weight;
+	  best_Num_C = fNum_C + delta_weight;
 	}
 	if( delta_weight < min_delta_weight_nt && nIter > fMoved_AB[ s1 ] ){
 	  selected_AB_nt = s1;
@@ -1611,10 +1583,10 @@ void TCross::Search_Eset( int centerAB )
       else if( fUsedAB[ s1 ] == 1 && s1 != centerAB )
       {
 	delta_weight = - fWeight_C[ s1 ] + 2 * fWeight_SR[ s1 ];   
-	if( fNum_C + delta_weight < fBest_Num_C ){
+	if( fNum_C + delta_weight < best_Num_C ){
 	  selected_AB = s1;
 	  flag_AddDelete = -1;
-	  fBest_Num_C = fNum_C + delta_weight;
+	  best_Num_C = fNum_C + delta_weight;
 	}
 	if( delta_weight < min_delta_weight_nt && nIter > fMoved_AB[ s1 ] ){
 	  selected_AB_nt = s1;
@@ -1631,8 +1603,8 @@ void TCross::Search_Eset( int centerAB )
       else if( flag_AddDelete == -1 )
 	this->Delete_AB( selected_AB );
       
-      fMoved_AB[ selected_AB ] = nIter + tRand->Integer( 1, fTmax ); 
-      assert( fBest_Num_C == fNum_C );
+      fMoved_AB[ selected_AB ] = nIter + tRand->Integer( 1, tMax ); 
+      assert( best_Num_C == fNum_C );
       fBest_Num_E = fNum_E;
 
       fNumOfABcycleInEset = 0;
@@ -1650,12 +1622,12 @@ void TCross::Search_Eset( int centerAB )
       else if( flag_AddDelete_nt == -1 )
 	this->Delete_AB( selected_AB_nt );
 
-      fMoved_AB[ selected_AB_nt ] = nIter + tRand->Integer( 1, fTmax ); 
+      fMoved_AB[ selected_AB_nt ] = nIter + tRand->Integer( 1, tMax ); 
     } 
 
     if( flag_AddDelete == 0 )
       ++stagImp;
-    if( stagImp == fMaxStag )
+    if( stagImp == maxStag )
       break;
   }
 }
@@ -1717,8 +1689,6 @@ void TCross::CheckValid( TIndi& indi )
     else 
       next = indi.fLink[ curr ][ 1 ]; 
     
-    if( next == st ) break;
-
     c = curr;
     p = indi.fLink[ c ][ 0 ];
     n = indi.fLink[ c ][ 1 ];
@@ -1730,10 +1700,7 @@ void TCross::CheckValid( TIndi& indi )
       assert( eval->fNearCity[ c ][  indi.fOrder[ c ][ 1 ] ] == n );
     }
 
-    if( count > fN ){
-      printf( "Invalid = %d\n", count );
-      break;
-    }
+    if( next == st || count > fN ) break;
   }       
   if( count != fN )
     printf( "Invalid = %d\n", count );
