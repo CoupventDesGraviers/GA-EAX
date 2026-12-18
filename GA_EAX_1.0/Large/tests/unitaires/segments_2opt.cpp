@@ -104,7 +104,7 @@ int main( int, char* argv[] )
     }
     for( int mode = 0; mode < 2; ++mode ) for( int e = 0; e < 20; ++e ){
       k->fRapide = mode == 1;
-      k->MakeRandSol( t );
+      k->MakeRandSol( t ); ev->DoIt( t );
       int avant = t.fEvaluationValue;
       k->DoIt( t );
       if( !Valide( ev, t ) || t.fEvaluationValue > avant )

@@ -122,6 +122,7 @@ Compiles each `tests/unitaires/*.cpp` with the fork's sources and runs it on the
   edge frequencies exact, no write outside the arrays;
 - `voisins`: neighbor lists built with the grid identical to the original loop (cities, order, distances);
 - `segments_2opt`: 2-opt moves on 2 to 400 cities, checked against a reversal done on a plain array;
+- `evaluateur`: tours written and read back, invalid tours rejected, lengths beyond 2^30, flattened instances;
 - `sauvegardes`: population read back, previous save intact when a write fails, missing output directory;
 - `rand_ucrt`: inline `Rand()` identical to the Windows `rand()` (4 seeds x 1e7 draws);
 - `deux_opt`: valid tours, share of local optima and mean length of the initial 2-opt, for Nagata's `Sub()` and

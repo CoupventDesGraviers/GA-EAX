@@ -866,6 +866,7 @@ void TKopt::CheckValid()
 }
 
 
+/* fEvaluationValue n'est pas calculee : elle l'est par DoIt, apres le 2-opt */
 void TKopt::MakeRandSol( TIndi& indi )
 {
   int r;
@@ -889,7 +890,5 @@ void TKopt::MakeRandSol( TIndi& indi )
   indi.fLink[fGene[0]][1] = fGene[1];  
   indi.fLink[fGene[fN-1]][0] = fGene[fN-2];
   indi.fLink[fGene[fN-1]][1] = fGene[0]; 
-
-  eval->DoIt( indi );
 }
 
