@@ -49,7 +49,6 @@ TCross::TCross( int N )
   for ( int j = 0; j < fN; ++j ) 
     fCenterUnit[ j ] = 0;
   fListOfCenterUnit = new int [ fN+2 ]; 
-  fSegForCenter = new int [ fN ]; 
   fGainAB = new int [ fN ]; 
   fModiEdge = new int [ fN ][ 4 ];
   fBestModiEdge = new int [ fN ][ 4 ];
@@ -114,7 +113,6 @@ TCross::~TCross()
   delete [] fNumOfElementInUnit; 
   delete [] fCenterUnit;
   delete [] fListOfCenterUnit;
-  delete [] fSegForCenter;
   delete [] fGainAB;
 
   delete [] fModiEdge;
@@ -251,7 +249,6 @@ void TCross::DoIt( TIndi& tKid, TIndi& tPa2, int numOfKids, int flagP, int flagC
 
     fNumOfSPL = 0;          
     gain = 0;               
-    fNumOfAppliedCycle = 0; 
     fNumOfModiEdge = 0;	    
 
     fNumOfAppliedCycle = fNumOfABcycleInEset; 
@@ -270,13 +267,7 @@ void TCross::DoIt( TIndi& tKid, TIndi& tPa2, int numOfKids, int flagP, int flagC
 
     if( fEvalType == 1 )       /* Greedy */
       DLoss = 1.0;
-    else if( fEvalType == 2 ){  
-      assert( 1 == 2 );
-    }
-    else if( fEvalType == 3 ){  
-      assert( 1 == 2 );
-    }
-    else if( fEvalType == 4 )  /* Entropy preservation */
+    else                       /* 4 (verifie en tete de DoIt) : Entropy preservation */
       DLoss = this->Cal_ENT_Loss( fEdgeFreq );             
 
     if( DLoss <= 0.0 ) DLoss = 0.00000001; 
@@ -614,7 +605,6 @@ void TCross::FormABcycle( const TIndi& tPa1, const TIndi& tPa2 )
   }
   
   fC[ cem ] = fC[ 0 ]; 
-  fC[ cem+1 ] = fC[ 1 ]; 
   diff = 0;
   for( j = 0; j < cem/2; ++j ) 
   {
@@ -657,14 +647,6 @@ void TCross::ChangeSol( TIndi& tKid, int ABnum, int type )
   posi = fPosi_ABL[ABnum];  
 
   cem = fABcycleL[ posi + 0 ];   // fABcycle[ABnum][0];  
-  fC[0] = fABcycleL[ posi + 0 ]; // fABcycle[ABnum][0];
-
-  if(type==2) 
-  {
-    for(j=0;j<cem+3;j++) fC[cem+3-j] = fABcycleL[ posi + j+1 ]; // fABcycle[ABnum][j+1];
-  }
-  else for(j=1;j<=cem+3;j++) fC[j] = fABcycleL[ posi + j ];// fABcycle[ABnum][j];
-
   if( type == 1 )
   {
     for(j=0;j<cem/2;j++)
@@ -792,12 +774,10 @@ void TCross::MakeCompleteSol( TIndi& tKid )
     }  
 
     st = -1;
-    fNumOfSegForCenter = 0;   
     for( int s = 0; s < fNumOfSeg; ++s ){
       if( fSegUnit[ s ] == center_un ){
 	int posi = fSegment[ s ][ 0 ];
 	st = fOrder[ posi ];    
-	fSegForCenter[  fNumOfSegForCenter++ ] = s; 
       }
     } 
     assert( st != -1 );
@@ -1613,13 +1593,6 @@ void TCross::SetWeight( const TIndi& tPa1, const TIndi& tPa2 )
   }
   for( int s1 = 0; s1 < fNumOfABcycle; ++s1 )
     fWeight_RR[ s1 ][ s1 ] = 0;
-  
-
-  for( int i = 0; i < fN; ++i ){
-    assert( ( fInEffectNode[ i ][ 0 ] != -1 && fInEffectNode[ i ][ 1 ] != -1 ) ||
-	    ( fInEffectNode[ i ][ 0 ] == -1 && fInEffectNode[ i ][ 1 ] == -1 ) );
-  }
-
 }
 
 
