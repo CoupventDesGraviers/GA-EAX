@@ -8,6 +8,11 @@ des commits de Nagata ; chaque commit suivant apporte une seule modification, av
 fait, pourquoi, et le test passe. Documentation d'origine : [`README`](../README). La version `Normal` n'est
 pas modifiee.
 
+## Licence
+
+Le code d'origine de Yuichi Nagata et les modifications de ce fork sont sous licence MIT (voir
+[`LICENSE`](../../LICENSE)). Les instances TSPLIB ne sont pas couvertes (voir [Instances](#instances)).
+
 ## Utilisation de l'IA
 
 **Toutes les modifications de ce fork (code, tests, scripts de mesure, documentation, commits et messages de

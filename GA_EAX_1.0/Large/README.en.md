@@ -8,6 +8,11 @@ from Nagata's commits; each following commit makes a single change, and its mess
 which test it passes. Original documentation: [`README`](../README). The `Normal` version is not modified.
 Commit messages, code comments and most of the messages printed by the scripts are in French.
 
+## License
+
+Yuichi Nagata's original code and the changes made in this fork are under the MIT license (see
+[`LICENSE`](../../LICENSE)). The TSPLIB instances are not covered (see [Instances](#instances)).
+
 ## Use of AI
 
 **All the changes in this fork (code, tests, measurement scripts, documentation, commits and commit messages)
