@@ -42,11 +42,9 @@ public:
   void BackToPa1( TIndi& tKid );                        /* Undo the parent p_A */
   void GoToBest( TIndi& tKid );                         /* Modify tKid to the best offspring solution */
   void IncrementEdgeFreq( TLignes& fEdgeFreq );            /* Increment fEdgeFreq[][] */
-  int Cal_ADP_Loss( TLignes& fEdgeFreq );                  /* Compute the difference in the averate distance */
   double Cal_ENT_Loss( TLignes& fEdgeFreq );               /* Compute the difference in the edge entropy */
 
   void SetWeight( const TIndi& parent1, const TIndi& parent2 ); /* Block2 */
-  int Cal_C_Naive();                                            /* Block2 */
   void Search_Eset( int num );                                  /* Block2 */
   void Add_AB( int AB_num );                                    /* Block2 */
   void Delete_AB( int AB_num );                                 /* Block2 */
@@ -60,31 +58,25 @@ public:
 private:
   int fFlagImp;         
   int fN;
-  TIndi tBestTmp;
-  int r,exam;
-  int exam_flag;
+  int r;
   int (*near_data)[ 5 ];
   int *koritsu, *bunki, *kori_inv, *bun_inv;
   int koritsu_many,bunki_many;
-  int st,ci,pr,stock,st_appear;
+  int st,ci,pr,st_appear;
   int *check_koritsu;
   int *fRoute;
   int flag_st,flag_circle,pr_type;
-  int ch_dis;
   int *fABcycleL;         // Large
   int *fPosi_ABL;         // Large
   int fSPosi_ABL;         // Large
   int *fPermu;
   int fEvalType;
   int fEsetType;
-  int fNumOfABcycleInESet;
   int fNumOfABcycle;
   int fPosiCurr;
   int fMaxNumOfABcycle;
 
   int *fC;
-  int *fJun; 
-  int *fOrd1, *fOrd2; 
 
   // Speed Up Start
   int *fOrder;    
