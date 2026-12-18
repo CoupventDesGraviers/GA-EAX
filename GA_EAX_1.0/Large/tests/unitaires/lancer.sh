@@ -2,7 +2,7 @@
 # Compile et lance les tests unitaires de tests/unitaires contre les sources du fork.
 # usage : tests/unitaires/lancer.sh
 ici="$(cd "$(dirname "$0")" && pwd)"; src="$ici/../.."
-CXX=${CXX:-/e/install/mingw64/bin/g++}
+CXX=${CXX:-g++}
 mkdir -p "$ici/../sorties"
 srcs=$(ls "$src"/*.cpp | grep -v main.cpp)
 echec=0
