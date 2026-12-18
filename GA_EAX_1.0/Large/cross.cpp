@@ -17,11 +17,6 @@ TCross::TCross( int N )
 
   near_data = new int [ fN ][ 5 ];
 
-  /*
-  fABcycle = new int* [ fMaxNumOfABcycle ];
-  for ( int j = 0; j < fMaxNumOfABcycle; ++j ) 
-    fABcycle[j] = new int [ fN + 4 ];
-  */
   fABcycleL = new int [ fN * 3 ];
   fPosi_ABL = new int [ fN * 3 ];
 
@@ -67,14 +62,6 @@ TCross::TCross( int N )
   fMoved_AB = new int [ fN ];
   fABcycleInEset = new int [ fMaxNumOfABcycle ];
 
-  /*
-  fABcycleOrd = new int** [ fMaxNumOfABcycle ];          // Large
-  for ( int j = 0; j < fMaxNumOfABcycle; ++j ){ 
-    fABcycleOrd[ j ] = new int* [ fN + 4 ];
-    for ( int j2 = 0; j2 < fN+4; ++j2 ) 
-      fABcycleOrd[j][j2] = new int [ 2 ];
-  }
-  */
   fABcycleLOrd = new int [ fN * 3 ][ 2 ];          // Large
 
   fModiEdgeOrd = new int [ fN ][ 4 ][ 2 ];          // Large
@@ -186,10 +173,6 @@ void TCross::DoIt( TIndi& tKid, TIndi& tPa2, int numOfKids, int flagP, int flagC
   fEvalType = flagC[ 0 ];              /* 1:Greedy, 2:---, 3:---, 4:Entropy */
   fEsetType = flagC[ 1 ];              /* 1:Single-AB, 2:Block2 */
 
-  if( fEvalType == 3 ){
-    printf( "Distance preserving is not supported \n" );
-    exit( 1 );
-  }
   assert( fEvalType == 1 || fEvalType == 4 );
   assert( fEsetType == 1 || fEsetType == 2 );
 
@@ -211,7 +194,7 @@ void TCross::DoIt( TIndi& tKid, TIndi& tPa2, int numOfKids, int flagP, int flagC
   }
   else if( fEsetType == 2 ){    /* Block2 */
     for( int k =0; k< fNumOfABcycle; ++k )
-      fNumOfElementINAB[ k ] = fABcycleL[ fPosi_ABL[k] + 0 ]; // fABcycle[ k ][ 0 ];
+      fNumOfElementINAB[ k ] = fABcycleL[ fPosi_ABL[k] + 0 ];
     tSort->Index_B( fNumOfElementINAB, fNumOfABcycle, fPermu, fNumOfABcycle );
   }
 
@@ -235,7 +218,6 @@ void TCross::DoIt( TIndi& tKid, TIndi& tPa2, int numOfKids, int flagP, int flagC
 	if( s == centerAB )
 	  fABcycleInEset[ fNumOfABcycleInEset++ ] = s; 
 	else{
-	  // if( fWeight_RR[ centerAB ][ s ] > 0 && fABcycle[ s ][ 0 ] < fABcycle[ centerAB ][ 0 ] ){
 	  if( fWeight_RR[ centerAB ][ s ] > 0 && 
 	      fABcycleL[ fPosi_ABL[s] + 0 ] < fABcycleL[ fPosi_ABL[centerAB] + 0 ] ){
 	    if( Rand() %2 == 0 )
@@ -275,7 +257,6 @@ void TCross::DoIt( TIndi& tKid, TIndi& tPa2, int numOfKids, int flagP, int flagC
     point = (double)gain / DLoss;                         
     tKid.fEvaluationValue = tKid.fEvaluationValue - gain; 
 
-    // if( pointMax < point ){
     if( pointMax < point && (2 * fBest_Num_E < fDis_AB || 
 			     tKid.fEvaluationValue != tPa2.fEvaluationValue ) ){   
       pointMax = point;
@@ -343,8 +324,7 @@ void TCross::SetABcycle( const TIndi& tPa1, const TIndi& tPa2, int flagC[ 10 ], 
       fPosiCurr=0;
       r=RandMod(koritsu_many);
       st=koritsu[r];    
-      check_koritsu
-[st]=fPosiCurr;
+      check_koritsu[st]=fPosiCurr;
       fRoute[fPosiCurr]=st;
       ci=st;
       pr_type=2;
@@ -548,7 +528,7 @@ void TCross::FormABcycle( const TIndi& tPa1, const TIndi& tPa2 )
 
   
   fPosi_ABL[ fNumOfABcycle ] = fSPosi_ABL; // Large
-  fABcycleL[ fSPosi_ABL + 0 ] = cem;       // fABcycle[fNumOfABcycle][0]=cem;     
+  fABcycleL[ fSPosi_ABL + 0 ] = cem;
 
   if(edge_type==2)
   {
@@ -558,48 +538,40 @@ void TCross::FormABcycle( const TIndi& tPa1, const TIndi& tPa2 )
   }
 
   for( int j=0;j<cem;j++) 
-    fABcycleL[ fSPosi_ABL + j+2 ] = fC[j]; // fABcycle[fNumOfABcycle][j+2]=fC[j];
+    fABcycleL[ fSPosi_ABL + j+2 ] = fC[j];
     
-  fABcycleL[ fSPosi_ABL + 1 ] = fC[cem-1]; // fABcycle[fNumOfABcycle][1]=fC[cem-1];
-  fABcycleL[ fSPosi_ABL + cem+2 ] = fC[0]; // fABcycle[fNumOfABcycle][cem+2]=fC[0];
-  fABcycleL[ fSPosi_ABL + cem+3 ] = fC[1]; // fABcycle[fNumOfABcycle][cem+3]=fC[1];
+  fABcycleL[ fSPosi_ABL + 1 ] = fC[cem-1];
+  fABcycleL[ fSPosi_ABL + cem+2 ] = fC[0];
+  fABcycleL[ fSPosi_ABL + cem+3 ] = fC[1];
   
 
   for( int j = 2; j <= cem+2; ++j )       // Large Large Large
   {
-    p = fABcycleL[ fSPosi_ABL + j-1 ]; //  fABcycle[fNumOfABcycle][j-1]; 
-    c = fABcycleL[ fSPosi_ABL + j ];   // fABcycle[fNumOfABcycle][j];
-    n = fABcycleL[ fSPosi_ABL + j+1 ]; // fABcycle[fNumOfABcycle][j+1];
+    p = fABcycleL[ fSPosi_ABL + j-1 ];
+    c = fABcycleL[ fSPosi_ABL + j ];
+    n = fABcycleL[ fSPosi_ABL + j+1 ];
     
     if( j % 2 == 0 ){
       if( tPa2.fLink[ c ][ 0 ] == p )
-	// fABcycleOrd[fNumOfABcycle][ j ][ 0 ] = tPa2.fOrder[ c ][ 0 ]; 
 	fABcycleLOrd[ fSPosi_ABL + j ][ 0 ] = tPa2.fOrder[ c ][ 0 ]; 
       else 
-	// fABcycleOrd[fNumOfABcycle][ j ][ 0 ] = tPa2.fOrder[ c ][ 1 ];
 	fABcycleLOrd[ fSPosi_ABL + j ][ 0 ] = tPa2.fOrder[ c ][ 1 ]; 
 
       if( tPa1.fLink[ c ][ 0 ] == n )
-	// fABcycleOrd[fNumOfABcycle][ j ][ 1 ] = tPa1.fOrder[ c ][ 0 ];
 	fABcycleLOrd[ fSPosi_ABL + j ][ 1 ] = tPa1.fOrder[ c ][ 0 ]; 
       else 
-	// fABcycleOrd[fNumOfABcycle][ j ][ 1 ] = tPa1.fOrder[ c ][ 1 ];
 	fABcycleLOrd[ fSPosi_ABL + j ][ 1 ] = tPa1.fOrder[ c ][ 1 ]; 
     }
 
     if( j % 2 == 1 ){
       if( tPa1.fLink[ c ][ 0 ] == p )
-	// fABcycleOrd[fNumOfABcycle][ j ][ 0 ] = tPa1.fOrder[ c ][ 0 ];
 	fABcycleLOrd[ fSPosi_ABL + j ][ 0 ] = tPa1.fOrder[ c ][ 0 ]; 
       else 
-	// fABcycleOrd[fNumOfABcycle][ j ][ 0 ] = tPa1.fOrder[ c ][ 1 ];
 	fABcycleLOrd[ fSPosi_ABL + j ][ 0 ] = tPa1.fOrder[ c ][ 1 ]; 
 
       if( tPa2.fLink[ c ][ 0 ] == n )
-	// fABcycleOrd[fNumOfABcycle][ j ][ 1 ] = tPa2.fOrder[ c ][ 0 ];
 	fABcycleLOrd[ fSPosi_ABL + j ][ 1 ] = tPa2.fOrder[ c ][ 0 ]; 
       else 
-	// fABcycleOrd[fNumOfABcycle][ j ][ 1 ] = tPa2.fOrder[ c ][ 1 ];
 	fABcycleLOrd[ fSPosi_ABL + j ][ 1 ] = tPa2.fOrder[ c ][ 1 ]; 
     }
   }
@@ -608,15 +580,15 @@ void TCross::FormABcycle( const TIndi& tPa1, const TIndi& tPa2 )
   diff = 0;
   for( j = 0; j < cem/2; ++j ) 
   {
-    c = fABcycleL[ fSPosi_ABL + 2*j+2 ]; // fABcycle[fNumOfABcycle][ 2*j+2 ];     // Large Large Large
-    k = fABcycleLOrd[ fSPosi_ABL + 2*j+2 ][ 1 ]; // fABcycleOrd[fNumOfABcycle][ 2*j+2 ][ 1 ];
+    c = fABcycleL[ fSPosi_ABL + 2*j+2 ]; // Large
+    k = fABcycleLOrd[ fSPosi_ABL + 2*j+2 ][ 1 ];
     if( k != -1 )
       diff += eval->fEdgeDisOrder[ c ][ k ];
     else 
       diff += eval->Direct( fC[2*j], fC[1+2*j] );
 
-    c = fABcycleL[ fSPosi_ABL + 2*j+3 ]; // fABcycle[fNumOfABcycle][ 2*j+3 ];
-    k = fABcycleLOrd[ fSPosi_ABL + 2*j+3 ][ 1 ]; // fABcycleOrd[fNumOfABcycle][ 2*j+3 ][ 1 ];
+    c = fABcycleL[ fSPosi_ABL + 2*j+3 ];
+    k = fABcycleLOrd[ fSPosi_ABL + 2*j+3 ][ 1 ];
     if( k != -1 )
       diff -= eval->fEdgeDisOrder[ c ][ k ];
     else 
@@ -646,31 +618,31 @@ void TCross::ChangeSol( TIndi& tKid, int ABnum, int type )
 
   posi = fPosi_ABL[ABnum];  
 
-  cem = fABcycleL[ posi + 0 ];   // fABcycle[ABnum][0];  
+  cem = fABcycleL[ posi + 0 ];
   if( type == 1 )
   {
     for(j=0;j<cem/2;j++)
     {                           
-      r1 = fABcycleL[ posi + 2+2*j ];// fABcycle[ABnum][2+2*j];
-      r2 = fABcycleL[ posi + 3+2*j ];// fABcycle[ABnum][3+2*j];
-      b1 = fABcycleL[ posi + 1+2*j ];// fABcycle[ABnum][1+2*j];
-      b2 = fABcycleL[ posi + 4+2*j ];// fABcycle[ABnum][4+2*j];
+      r1 = fABcycleL[ posi + 2+2*j ];
+      r2 = fABcycleL[ posi + 3+2*j ];
+      b1 = fABcycleL[ posi + 1+2*j ];
+      b2 = fABcycleL[ posi + 4+2*j ];
 
       if( tKid.fLink[r1][0] == r2 ){
 	tKid.fLink[r1][0] = b1;
-	tKid.fOrder[r1][0] = fABcycleLOrd[ posi + 2+2*j ][ 0 ]; // fABcycleOrd[ABnum][2+2*j][0]; // Large
+	tKid.fOrder[r1][0] = fABcycleLOrd[ posi + 2+2*j ][ 0 ]; // Large
       }
       else{ 
 	tKid.fLink[r1][1]=b1;
-	tKid.fOrder[r1][1] = fABcycleLOrd[ posi + 2+2*j ][ 0 ]; // fABcycleOrd[ABnum][2+2*j][0];  // Large
+	tKid.fOrder[r1][1] = fABcycleLOrd[ posi + 2+2*j ][ 0 ]; // Large
       }
       if( tKid.fLink[r2][0] == r1 ){ 
 	tKid.fLink[r2][0] = b2;
-	tKid.fOrder[r2][0] = fABcycleLOrd[ posi + 3+2*j ][ 1 ]; // fABcycleOrd[ABnum][3+2*j][1];  // Large
+	tKid.fOrder[r2][0] = fABcycleLOrd[ posi + 3+2*j ][ 1 ]; // Large
       }
       else{
 	tKid.fLink[r2][1] = b2;   
-	tKid.fOrder[r2][1] = fABcycleLOrd[ posi + 3+2*j ][ 1 ]; // fABcycleOrd[ABnum][3+2*j][1];  // Large
+	tKid.fOrder[r2][1] = fABcycleLOrd[ posi + 3+2*j ][ 1 ]; // Large
       }
 
       po_r1 = fInv[ r1 ]; 
@@ -699,26 +671,26 @@ void TCross::ChangeSol( TIndi& tKid, int ABnum, int type )
   {   
     for(j=0;j<cem/2;j++)
     {                           
-      r1 = fABcycleL[ posi + cem+4-(2+2*j) ]; // fABcycle[ABnum][cem+4-(2+2*j)];
-      r2 = fABcycleL[ posi + cem+4-(3+2*j) ]; // fABcycle[ABnum][cem+4-(3+2*j)];
-      b1 = fABcycleL[ posi + cem+4-(1+2*j) ]; // fABcycle[ABnum][cem+4-(1+2*j)];
-      b2 = fABcycleL[ posi + cem+4-(4+2*j) ]; // fABcycle[ABnum][cem+4-(4+2*j)];
+      r1 = fABcycleL[ posi + cem+4-(2+2*j) ];
+      r2 = fABcycleL[ posi + cem+4-(3+2*j) ];
+      b1 = fABcycleL[ posi + cem+4-(1+2*j) ];
+      b2 = fABcycleL[ posi + cem+4-(4+2*j) ];
 
       if( tKid.fLink[r1][0] == r2 ){
 	tKid.fLink[r1][0] = b1;
-	tKid.fOrder[r1][0] = fABcycleLOrd[posi + cem+4-(2+2*j)][1]; // fABcycleOrd[ABnum][cem+4-(2+2*j)][1]; // Large
+	tKid.fOrder[r1][0] = fABcycleLOrd[posi + cem+4-(2+2*j)][1]; // Large
       }
       else{ 
 	tKid.fLink[r1][1] = b1;
-	tKid.fOrder[r1][1] = fABcycleLOrd[posi + cem+4-(2+2*j)][1]; // fABcycleOrd[ABnum][cem+4-(2+2*j)][1]; // Large
+	tKid.fOrder[r1][1] = fABcycleLOrd[posi + cem+4-(2+2*j)][1]; // Large
       }
       if( tKid.fLink[r2][0] == r1 ){ 
 	tKid.fLink[r2][0] = b2;
-	tKid.fOrder[r2][0] = fABcycleLOrd[posi + cem+4-(3+2*j)][0]; // fABcycleOrd[ABnum][cem+4-(3+2*j)][0]; // Large
+	tKid.fOrder[r2][0] = fABcycleLOrd[posi + cem+4-(3+2*j)][0]; // Large
       }
       else{
 	tKid.fLink[r2][1] = b2;   
-	tKid.fOrder[r2][1] = fABcycleLOrd[posi + cem+4-(3+2*j)][0]; // fABcycleOrd[ABnum][cem+4-(3+2*j)][0]; // Large
+	tKid.fOrder[r2][1] = fABcycleLOrd[posi + cem+4-(3+2*j)][0]; // Large
       }
 
       po_r1 = fInv[ r1 ];
@@ -963,7 +935,6 @@ void TCross::MakeCompleteSol( TIndi& tKid )
       fModiEdgeOrd[ fNumOfModiEdge ][3][0] = tKid.fOrder[b1][1]; // Large
       tKid.fOrder[b1][1] = fModiEdgeOrd[ fNumOfModiEdge ][3][1]; // Large
     }
-    //
 
     fModiEdge[ fNumOfModiEdge ][ 0 ] = aa;
     fModiEdge[ fNumOfModiEdge ][ 1 ] = bb;
@@ -1240,16 +1211,15 @@ void TCross::IncrementEdgeFreq( TLignes& fEdgeFreq )
   int k;
   int posi;
   
-  // AB-cycleによる更新 
+  // AB-cycle
   for( int s = 0; s < fNumOfBestAppliedCycle; ++s ){
     jnum = fBestAppliedCylce[ s ];
 
     posi = fPosi_ABL[jnum];      // Large
-    cem = fABcycleL[ posi + 0 ]; // cem = fABcycle[ jnum ][ 0 ];  
+    cem = fABcycleL[ posi + 0 ];
 
     for( j = 0; j <cem/2; ++j )
     {                           
-      // r1 = fABcycle[ jnum ][2+2*j]; r2 = fABcycle[ jnum ][3+2*j]; 
       r1 = fABcycleL[ posi + 2+2*j ]; r2 = fABcycleL[ posi + 3+2*j ]; 
 
       // r1 - b1 add 
@@ -1257,22 +1227,22 @@ void TCross::IncrementEdgeFreq( TLignes& fEdgeFreq )
       // r2 - r1 remove
       // r2 - b2 add
 
-      k = fABcycleLOrd[ posi + 2+2*j ][ 0 ]; // fABcycleOrd[ jnum ][ 2+2*j ][ 0 ]; // Large Large Large
+      k = fABcycleLOrd[ posi + 2+2*j ][ 0 ]; // Large
       if( k != -1 ) 
 	++fEdgeFreq[ r1 ][ k ];
-      k = fABcycleLOrd[ posi + 2+2*j ][ 1 ]; // fABcycleOrd[ jnum ][ 2+2*j ][ 1 ];
+      k = fABcycleLOrd[ posi + 2+2*j ][ 1 ];
       if( k != -1 ) 
 	--fEdgeFreq[ r1 ][ k ];
-      k = fABcycleLOrd[ posi + 3+2*j ][ 0 ]; // fABcycleOrd[ jnum ][ 3+2*j ][ 0 ];
+      k = fABcycleLOrd[ posi + 3+2*j ][ 0 ];
       if( k != -1 ) 
 	--fEdgeFreq[ r2 ][ k ];
-      k = fABcycleLOrd[ posi + 3+2*j ][ 1 ]; // fABcycleOrd[ jnum ][ 3+2*j ][ 1 ];
+      k = fABcycleLOrd[ posi + 3+2*j ][ 1 ];
       if( k != -1 ) 
 	++fEdgeFreq[ r2 ][ k ];
     }
   }
 
-  // Modificationによる更新
+  // Modification
   for( int s = 0; s < fNumOfBestModiEdge; ++s )
   { 
     aa = fBestModiEdge[ s ][ 0 ];
@@ -1319,12 +1289,10 @@ double TCross::Cal_ENT_Loss( TLignes& fEdgeFreq ) // Large Large Large
     jnum = fAppliedCylce[ s ];
     
     posi = fPosi_ABL[jnum];   // Large
-    cem = fABcycleL[ posi + 0 ]; // fABcycle[ jnum ][ 0 ];  
+    cem = fABcycleL[ posi + 0 ];
 
     for( j = 0; j <cem/2; ++j )
     {                           
-      // r1 = fABcycle[ jnum ][2+2*j]; r2 = fABcycle[ jnum ][3+2*j];  
-      // b2 = fABcycle[ jnum ][4+2*j]; 
       r1 = fABcycleL[ posi + 2+2*j]; r2 = fABcycleL[ posi + 3+2*j]; 
       b2 = fABcycleL[ posi + 4+2*j]; 
 
@@ -1334,7 +1302,7 @@ double TCross::Cal_ENT_Loss( TLignes& fEdgeFreq ) // Large Large Large
       // r2 - b2 add
 
       // Remove
-      k = fABcycleLOrd[ posi + 2+2*j ][ 1 ]; // fABcycleOrd[ jnum ][ 2+2*j ][ 1 ];
+      k = fABcycleLOrd[ posi + 2+2*j ][ 1 ];
       if( k != -1 ){
 	h1 = (double)( fEdgeFreq[ r1 ][ k ] - 1 )/(double)fNumOfPop;
 	h2 = (double)( fEdgeFreq[ r1 ][ k ] )/(double)fNumOfPop;
@@ -1343,12 +1311,12 @@ double TCross::Cal_ENT_Loss( TLignes& fEdgeFreq ) // Large Large Large
 	DLoss += h2 * log( h2 );
 	--fEdgeFreq[ r1 ][ k ]; 	
       }
-      k = fABcycleLOrd[ posi + 3+2*j ][ 0 ]; // fABcycleOrd[ jnum ][ 3+2*j ][ 0 ];      
+      k = fABcycleLOrd[ posi + 3+2*j ][ 0 ];
       if( k != -1 )      
 	--fEdgeFreq[ r2 ][ k ]; 	
 
       // Add
-      k = fABcycleLOrd[ posi + 3+2*j ][ 1 ]; // fABcycleOrd[ jnum ][ 3+2*j ][ 1 ];
+      k = fABcycleLOrd[ posi + 3+2*j ][ 1 ];
       if( k != -1 ){
 	h1 = (double)( fEdgeFreq[ r2 ][ k ] + 1 )/(double)fNumOfPop;
 	h2 = (double)( fEdgeFreq[ r2 ][ k ])/(double)fNumOfPop;
@@ -1357,7 +1325,7 @@ double TCross::Cal_ENT_Loss( TLignes& fEdgeFreq ) // Large Large Large
 	  DLoss += h2 * log( h2 );
 	++fEdgeFreq[ r2 ][ k ]; 
       }
-      k = fABcycleLOrd[ posi + 4+2*j ][ 0 ]; // fABcycleOrd[ jnum ][ 4+2*j ][ 0 ];            
+      k = fABcycleLOrd[ posi + 4+2*j ][ 0 ];
       if( k != -1 )      
 	++fEdgeFreq[ b2 ][ k ]; 
     }
@@ -1432,23 +1400,21 @@ double TCross::Cal_ENT_Loss( TLignes& fEdgeFreq ) // Large Large Large
     jnum = fAppliedCylce[ s ];
 
     posi = fPosi_ABL[jnum];   // Large
-    cem = fABcycleL[ posi + 0 ]; // fABcycle[ jnum ][ 0 ];  
+    cem = fABcycleL[ posi + 0 ];
 
     for( j = 0; j <cem/2; ++j )
     {                           
-      // r1 = fABcycle[ jnum ][2+2*j]; r2 = fABcycle[ jnum ][3+2*j]; 
-      // b2 = fABcycle[ jnum ][4+2*j]; 
       r1 = fABcycleL[ posi + 2+2*j ]; r2 = fABcycleL[ posi + 3+2*j ]; 
       b2 = fABcycleL[ posi + 4+2*j ]; 
 
-      k = fABcycleLOrd[ posi + 2+2*j ][ 1 ]; // fABcycleOrd[ jnum ][ 2+2*j ][ 1 ];
+      k = fABcycleLOrd[ posi + 2+2*j ][ 1 ];
       if( k != -1 ) ++fEdgeFreq[ r1 ][ k ]; 	
-      k = fABcycleLOrd[ posi + 3+2*j ][ 0 ]; // fABcycleOrd[ jnum ][ 3+2*j ][ 0 ];      
+      k = fABcycleLOrd[ posi + 3+2*j ][ 0 ];
       if( k != -1 ) ++fEdgeFreq[ r2 ][ k ]; 	     
 
-      k = fABcycleLOrd[ posi + 3+2*j ][ 1 ]; // fABcycleOrd[ jnum ][ 3+2*j ][ 1 ];
+      k = fABcycleLOrd[ posi + 3+2*j ][ 1 ];
       if( k != -1 ) --fEdgeFreq[ r2 ][ k ]; 
-      k = fABcycleLOrd[ posi + 4+2*j ][ 0 ]; // fABcycleOrd[ jnum ][ 4+2*j ][ 0 ];            
+      k = fABcycleLOrd[ posi + 4+2*j ][ 0 ];
       if( k != -1 ) --fEdgeFreq[ b2 ][ k ];      
     }
   }
@@ -1500,10 +1466,10 @@ void TCross::SetWeight( const TIndi& tPa1, const TIndi& tPa2 )
   // Step 1:
   for( int s = 0; s < fNumOfABcycle; ++s ){
     posi = fPosi_ABL[ s ];      // Large
-    cem = fABcycleL[ posi + 0 ]; // fABcycle[ s ][ 0 ];  
+    cem = fABcycleL[ posi + 0 ];
     for( int j = 0; j < cem/2; ++j ){
-      r1 = fABcycleL[ posi + 2*j+2 ]; // fABcycle[ s ][ 2*j+2 ]; 
-      r2 = fABcycleL[ posi + 2*j+3 ]; // fABcycle[ s ][ 2*j+3 ]; 
+      r1 = fABcycleL[ posi + 2*j+2 ];
+      r2 = fABcycleL[ posi + 2*j+3 ];
 
       if( fInEffectNode[ r1 ][ 0 ] == -1 ) fInEffectNode[ r1 ][ 0 ] = s;
       else if ( fInEffectNode[ r1 ][ 1 ] == -1 ) fInEffectNode[ r1 ][ 1 ] = s;
@@ -1703,7 +1669,7 @@ void TCross::Search_Eset( int centerAB )
 void TCross::Add_AB( int AB_num )  
 {
   fNum_C += fWeight_C[ AB_num ] - 2 * fWeight_SR[ AB_num ];   
-  fNum_E += fABcycleL[ fPosi_ABL[AB_num] + 0 ] / 2; // fABcycle[ AB_num ][ 0 ] / 2;  
+  fNum_E += fABcycleL[ fPosi_ABL[AB_num] + 0 ] / 2;
 
   assert( fUsedAB[ AB_num ] == 0 );
   fUsedAB[ AB_num ] = 1;
@@ -1721,7 +1687,7 @@ void TCross::Add_AB( int AB_num )
 void TCross::Delete_AB( int AB_num )  
 {
   fNum_C -= fWeight_C[ AB_num ] - 2 * fWeight_SR[ AB_num ];   
-  fNum_E -= fABcycleL[ fPosi_ABL[AB_num] + 0 ] / 2; // fABcycle[ AB_num ][ 0 ] / 2;  
+  fNum_E -= fABcycleL[ fPosi_ABL[AB_num] + 0 ] / 2;
 
   assert( fUsedAB[ AB_num ] == 1 );
   fUsedAB[ AB_num ] = 0;
