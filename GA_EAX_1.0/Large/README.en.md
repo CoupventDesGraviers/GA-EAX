@@ -66,7 +66,8 @@ Non-exact options (the trajectory differs from the original code; none is on by 
 | `--g7-min K` | `--g7`, with cities that have fewer than K G7 neighbors completed with their nearest neighbors |
 | `--graph F` | like `--g7`, with the graph read from file F (Concorde format: `n m`, then `u v weight`) |
 
-Without options, the program follows exactly the trajectory of the original code (see Tests). The measurements
+Without options, the program follows exactly the trajectory of the original code (see Tests). One exception, from
+137 children per generation: the original stopping rule could never trigger (endless run); it is fixed. The measurements
 for each option are in the commit messages and in `tests/resultats/qualite.csv`.
 
 ## Tests
@@ -121,6 +122,7 @@ Compiles each `tests/unitaires/*.cpp` with the fork's sources and runs it on the
   edge frequencies exact, no write outside the arrays;
 - `voisins`: neighbor lists built with the grid identical to the original loop (cities, order, distances);
 - `segments_2opt`: 2-opt moves on 2 to 400 cities, checked against a reversal done on a plain array;
+- `sauvegardes`: population read back, previous save intact when a write fails, missing output directory;
 - `rand_ucrt`: inline `Rand()` identical to the Windows `rand()` (4 seeds x 1e7 draws);
 - `deux_opt`: valid tours, share of local optima and mean length of the initial 2-opt, for Nagata's `Sub()` and
   `--2opt-rapide`.

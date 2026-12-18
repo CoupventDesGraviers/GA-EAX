@@ -2,9 +2,11 @@
 #include "env.h"
 #endif
 
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <string>
 
 /* usage : jikken <essais> <prefixe> <N_pop> <N_ch> <instance.tsp> [population initiale] [options]
    options :
@@ -37,47 +39,73 @@ static void Usage( const char* prog )
 }
 
 
+/* entier >= mini, sinon message et arret */
+static int Entier( const char* texte, const char* nom, int mini )
+{
+  char* fin;
+  long long v = strtoll( texte, &fin, 10 );
+  if( fin == texte || *fin != '\0' || v < mini || v > INT_MAX ){
+    fprintf( stderr, "%s : entier >= %d attendu, \"%s\" recu\n", nom, mini, texte );
+    exit( 2 );
+  }
+  return (int)v;
+}
+
+
+/* Le dossier du prefixe existe-t-il et est-il inscriptible ? Verifie au depart : sinon l'echec n'apparaitrait qu'a
+   la fin du run. Ne laisse aucun fichier. */
+static void VerifieSortie( const char* dstFile )
+{
+  const std::string name = std::string( dstFile ) + "_essai.tmp";
+  FILE* fp = fopen( name.c_str(), "w" );
+  if( fp == NULL ){
+    fprintf( stderr, "cannot write %s* (missing directory ?)\n", dstFile );
+    exit( 1 );
+  }
+  fclose( fp );
+  remove( name.c_str() );
+}
+
+
 int main( int argc, char* argv[] )
 {
   if( argc < 6 )
     Usage( argv[0] );
 
-  int maxNumOfTrial;
+  const int maxNumOfTrial = Entier( argv[1], "essais", 0 );
+  const char* dstFile = argv[2];
   
-  sscanf( argv[1], "%d", &maxNumOfTrial );
-  char* dstFile = argv[2];
-  
-  TEnvironment* gEnv = NULL;
-  gEnv = new TEnvironment();
-
-  int d;
-  sscanf( argv[3], "%d", &d );
-  gEnv->fNumOfPop = d;
-  sscanf( argv[4], "%d", &d );
-  gEnv->fNumOfKids = d;
+  TEnvironment* gEnv = new TEnvironment();
+  gEnv->fNumOfPop = Entier( argv[3], "N_pop", 1 );
+  gEnv->fNumOfKids = Entier( argv[4], "N_ch", 1 );
   gEnv->fFileNameTSP = argv[5];
-  gEnv->fFileNameInitPop = NULL;
 
   int seed = 1111;
   bool writePop = false, popSnapshot = false;
   for( int a = 6; a < argc; ++a ){
     if( strcmp( argv[a], "--seed" ) == 0 && a + 1 < argc )
-      seed = atoi( argv[++a] );
+      seed = Entier( argv[++a], "--seed", INT_MIN );
     else if( strcmp( argv[a], "--max-gen" ) == 0 && a + 1 < argc )
-      gEnv->fMaxGen = atoi( argv[++a] );
-    else if( strcmp( argv[a], "--time-limit" ) == 0 && a + 1 < argc )
-      gEnv->fTimeLimitSec = atof( argv[++a] );
+      gEnv->fMaxGen = Entier( argv[++a], "--max-gen", 0 );
+    else if( strcmp( argv[a], "--time-limit" ) == 0 && a + 1 < argc ){
+      char* fin;
+      gEnv->fTimeLimitSec = strtod( argv[++a], &fin );
+      if( fin == argv[a] || *fin != '\0' || !( gEnv->fTimeLimitSec >= 0.0 ) ){
+        fprintf( stderr, "--time-limit : nombre de secondes attendu, \"%s\" recu\n", argv[a] );
+        return 2;
+      }
+    }
     else if( strcmp( argv[a], "--write-pop" ) == 0 )
       writePop = true;
     else if( strcmp( argv[a], "--checkpoint-interval" ) == 0 && a + 1 < argc )
-      gEnv->fCheckpointIntervalSec = atoll( argv[++a] );
+      gEnv->fCheckpointIntervalSec = Entier( argv[++a], "--checkpoint-interval", 0 );
     else if( strcmp( argv[a], "--start-stage2" ) == 0 )
       gEnv->fStartStage2 = true;
     else if( strcmp( argv[a], "--g7" ) == 0 ){
       if( gEnv->fG7Min < 0 ) gEnv->fG7Min = 0;
     }
     else if( strcmp( argv[a], "--g7-min" ) == 0 && a + 1 < argc )
-      gEnv->fG7Min = atoi( argv[++a] );
+      gEnv->fG7Min = Entier( argv[++a], "--g7-min", 0 );
     else if( strcmp( argv[a], "--graph" ) == 0 && a + 1 < argc )
       gEnv->fGraphFile = argv[++a];
     else if( strcmp( argv[a], "--hilbert" ) == 0 ){
@@ -101,17 +129,16 @@ int main( int argc, char* argv[] )
   }
 
   if( gEnv->fCheckpointIntervalSec > 0 ){
-    gEnv->fCheckpointFile = new char[ strlen( dstFile ) + 32 ];
-    sprintf( gEnv->fCheckpointFile, "%s_Checkpoint.tour", dstFile );
-    if( popSnapshot ){
-      gEnv->fPopSnapshotFile = new char[ strlen( dstFile ) + 32 ];
-      sprintf( gEnv->fPopSnapshotFile, "%s_POP_snapshot", dstFile );
-    }
+    gEnv->fCheckpointFile = std::string( dstFile ) + "_Checkpoint.tour";
+    if( popSnapshot )
+      gEnv->fPopSnapshotFile = std::string( dstFile ) + "_POP_snapshot";
   }
   else if( popSnapshot ){
     fprintf( stderr, "--pop-snapshot demande --checkpoint-interval\n" );
     return 2;
   }
+
+  VerifieSortie( dstFile );
 
   InitURandom( seed );   /* InitURandom() du code d'origine = InitURandom( 1111 ) */
   InitSort();     /* tSort restait NULL : ses methodes etaient appelees sur un pointeur nul */

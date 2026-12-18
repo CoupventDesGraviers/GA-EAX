@@ -51,7 +51,6 @@ public:
 
   void CheckValid( TIndi& indi );                               /* For debug */
 
-  int fNumOfGeneratedCh;
   TEvaluator* eval;			 
   int fNumOfPop;
   

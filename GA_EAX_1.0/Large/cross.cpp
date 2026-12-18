@@ -177,10 +177,8 @@ void TCross::DoIt( TIndi& tKid, TIndi& tPa2, int numOfKids, int flagC[ 10 ], TLi
 
   /* Parents identiques : aucun cycle AB, rien a recombiner. Sans ce test, Block2 trie un tableau vide et
      TSort::Index_B lit fNumOfElementINAB[0], reste d'un appel precedent (assertion, ou valeur arbitraire). */
-  if( fNumOfABcycle == 0 ){
-    fNumOfGeneratedCh = 0;
+  if( fNumOfABcycle == 0 )
     return;
-  }
 
   if ( numOfKids <= fNumOfABcycle ) 
     Num = numOfKids;
@@ -197,7 +195,6 @@ void TCross::DoIt( TIndi& tKid, TIndi& tPa2, int numOfKids, int flagC[ 10 ], TLi
   }
 
 
-  fNumOfGeneratedCh = 0;
   pointMax = 0.0;
   BestGain = 0;       
   int flagImp = 0;  
@@ -239,8 +236,6 @@ void TCross::DoIt( TIndi& tKid, TIndi& tPa2, int numOfKids, int flagC[ 10 ], TLi
     this->MakeCompleteSol( tKid );                      
     gain += fGainModi;                                  
     
-    ++fNumOfGeneratedCh;
-
     if( evalType == 1 || gain <= 0 )   /* Greedy ; ou enfant jamais retenu (point <= 0) : entropie inutile */
       DLoss = 1.0;
     else                       /* 4 (verifie en tete de DoIt) : Entropy preservation */
