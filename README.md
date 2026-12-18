@@ -8,6 +8,9 @@
 > Documentation: [English](GA_EAX_1.0/Large/README.en.md), [French](GA_EAX_1.0/Large/README.md).
 > Measurements (in French): [BILAN.md](GA_EAX_1.0/Large/tests/resultats/BILAN.md).
 
+> **License.** The original code by Yuichi Nagata and the changes made in this fork are both under the MIT license
+> (see [LICENSE](LICENSE)).
+>
 > **Third-party data.** The TSPLIB instances included for testing are not covered by the MIT license: see
 > [their origin and terms](GA_EAX_1.0/Large/tests/instances/README.md).
 

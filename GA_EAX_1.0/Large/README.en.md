@@ -14,6 +14,11 @@ on TSPLIB (rl11849 +0.6 to 1.1 %, usa13509 +0.1 to 0.3 %): use this branch where
 not enough. It keeps the exact mode (without options: Nagata's trajectory), `--2opt-rapide`, `--rand30` and
 `--hilbert`, and receives the same fixes as `main`.
 
+## License
+
+Yuichi Nagata's original code and the changes made in this fork are under the MIT license (see
+[`LICENSE`](../../LICENSE)). The TSPLIB instances are not covered (see [Instances](#instances)).
+
 ## Use of AI
 
 **All the changes in this fork (code, tests, measurement scripts, documentation, commits and commit messages)

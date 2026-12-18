@@ -14,6 +14,11 @@ TSPLIB (rl11849 +0,6 a 1,1 %, usa13509 +0,1 a 0,3 %) : cette branche est la vers
 les 7 plus proches voisins ne suffisent pas. Elle garde le mode exact (sans option : trajectoire de Nagata),
 `--2opt-rapide`, `--rand30` et `--hilbert`, et recoit les memes corrections que `main`.
 
+## Licence
+
+Le code d'origine de Yuichi Nagata et les modifications de ce fork sont sous licence MIT (voir
+[`LICENSE`](../../LICENSE)). Les instances TSPLIB ne sont pas couvertes (voir [Instances](#instances)).
+
 ## Utilisation de l'IA
 
 **Toutes les modifications de ce fork (code, tests, scripts de mesure, documentation, commits et messages de
