@@ -5,8 +5,14 @@
 Fork of [nagata-yuichi/GA-EAX](https://github.com/nagata-yuichi/GA-EAX) (Yuichi Nagata, MIT license, see
 [`LICENSE`](../../LICENSE)), `Large` version (distances computed on the fly, O(n·k) memory). The history starts
 from Nagata's commits; each following commit makes a single change, and its message says what it does, why, and
-which test it passes. Original documentation: [`README`](../README). The `Normal` version is not modified.
+which test it passes. Original documentation: [`README`](../README).
 Commit messages, code comments and most of the messages printed by the scripts are in French.
+
+**No `Normal` version here.** The original `README` describes two versions and recommends `Normal`, which was faster
+at the time. This fork only keeps `Large`, which has been sped up: `Normal` is now probably the slower of the two,
+except perhaps on a few small instances, where the difference should be small in absolute terms. Total time measured
+on one machine (population 100, 30 offspring): pr1002, 3.5 s with `Normal` and 3.0 s with `Large`; fnl4461, about 50 s
+and 30 s. If needed, `Normal` is in [Yuichi Nagata's repository](https://github.com/nagata-yuichi/GA-EAX/tree/main/GA_EAX_1.0/Normal).
 
 ## License
 
