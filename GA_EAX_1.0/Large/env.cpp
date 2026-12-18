@@ -12,8 +12,6 @@ static double NowWallSecs()
   return std::chrono::duration<double>( std::chrono::steady_clock::now().time_since_epoch() ).count();
 }
      
-void MakeRandSol( TEvaluator* eval , TIndi& indi );
-void Make2optSol( TEvaluator* eval , TIndi& indi );
 
 TEnvironment::TEnvironment()
 {

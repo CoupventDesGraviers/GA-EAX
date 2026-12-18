@@ -123,6 +123,7 @@ Compile chaque `tests/unitaires/*.cpp` avec les sources du fork et le lance sur 
 - `croisement_petits` : croisements aleatoires sur 5 a 160 villes, avec gardes memoire : tour, longueur, rangs et
   frequences de l'enfant exacts, aucune ecriture hors des tableaux ;
 - `voisins` : listes de voisins par la grille identiques a la boucle d'origine (villes, ordre, distances) ;
+- `segments_2opt` : echanges du 2-opt sur 2 a 400 villes, compares a un renversement fait sur un simple tableau ;
 - `rand_ucrt` : `Rand()` en ligne identique a `rand()` de Windows (4 graines x 1e7 tirages) ;
 - `deux_opt` : tours valides, part d'optimums locaux et longueur moyenne du 2-opt initial, `Sub()` de
   Nagata et `--2opt-rapide`.
