@@ -12,6 +12,17 @@ TSPLIB (rl11849 +0,6 a 1,1 %, usa13509 +0,1 a 0,3 %) : cette branche est la vers
 les 7 plus proches voisins ne suffisent pas. Elle garde le mode exact (sans option : trajectoire de Nagata),
 `--2opt-rapide`, `--rand30` et `--hilbert`, et recoit les memes corrections que `main`.
 
+## Utilisation de l'IA
+
+**Toutes les modifications de ce fork (code, tests, scripts de mesure, documentation, commits et messages de
+commit) ont ete ecrites par une IA, Claude (Anthropic), avec Claude Code.** Le guidage des travaux est de
+Coupvent des Graviers : objectifs, methode, contraintes et decisions. Chaque commit du fork porte la mention
+`Co-Authored-By: Claude`.
+
+Le code d'origine de Yuichi Nagata est anterieur a ces travaux et n'est pas concerne ; Yuichi Nagata ne
+participe pas a ce fork. Comme le code d'origine, il est fourni sans garantie (voir `LICENSE`) : verifiez les
+resultats avant de vous y fier.
+
 ## Compilation
 
 ```bash
