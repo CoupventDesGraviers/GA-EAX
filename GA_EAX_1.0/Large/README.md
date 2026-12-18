@@ -6,6 +6,17 @@ des commits de Nagata ; chaque commit suivant apporte une seule modification, av
 fait, pourquoi, et le test passe. Documentation d'origine : [`README`](../README). La version `Normal` n'est
 pas modifiee.
 
+## Utilisation de l'IA
+
+**Toutes les modifications de ce fork (code, tests, scripts de mesure, documentation, commits et messages de
+commit) ont ete ecrites par une IA, Claude (Anthropic), avec Claude Code.** Le guidage des travaux est de
+Coupvent des Graviers : objectifs, methode, contraintes et decisions. Chaque commit du fork porte la mention
+`Co-Authored-By: Claude`.
+
+Le code d'origine de Yuichi Nagata est anterieur a ces travaux et n'est pas concerne ; Yuichi Nagata ne
+participe pas a ce fork. Comme le code d'origine, il est fourni sans garantie (voir `LICENSE`) : verifiez les
+resultats avant de vous y fier.
+
 ## Compilation
 
 ```bash

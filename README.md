@@ -8,6 +8,14 @@
 > Documentation (in French): [GA_EAX_1.0/Large/README.md](GA_EAX_1.0/Large/README.md).
 > Measurements: [BILAN.md](GA_EAX_1.0/Large/tests/resultats/BILAN.md).
 
+> [!IMPORTANT]
+> **AI disclosure.** All the changes made in this fork (code, tests, measurement scripts, documentation, commits
+> and commit messages) were written by an AI, Claude (Anthropic), using Claude Code. The work was guided by
+> Coupvent des Graviers, who set the goals, the method and the constraints, and made the decisions.
+> Yuichi Nagata's original code predates this work and is not concerned. Yuichi Nagata is not involved in this
+> fork. As with the original code, it comes without any warranty (see [LICENSE](LICENSE)): check the results
+> before relying on them.
+
 A genetic algorithm using Edge Assembly Crossover for the traveling salesman problem.
 
 This repository contains the C++ code for the following paper: <br>
