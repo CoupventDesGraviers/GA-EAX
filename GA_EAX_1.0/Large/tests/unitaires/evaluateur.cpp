@@ -98,7 +98,7 @@ int main( int, char* argv[] )
     TIndi t; t.Define( 6 );
     std::vector<int> a( 6 ); long long best = 0;
     for( int e = 0; e < 1000; ++e ){
-      tRand->Permutation( a.data(), 6, 6 );
+      tRand->Permutation( a.data(), 6 );
       for( int i = 0; i < 6; ++i ) ++a[ i ];
       const long long d = ev->TourLength( a );
       if( d > INT_MAX || d <= best ) continue;

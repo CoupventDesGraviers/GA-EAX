@@ -6,9 +6,9 @@
 #endif
 
 
-#include <string.h>
+#include <math.h>
+#include <stdio.h>
 #include <vector>
-#include <assert.h>
 
 /* Matrice d'entiers en un seul bloc contigu, lignes de longueur fixe : m[ i ][ k ] = base[ i*stride + k ].
    S'utilise comme un int** (m[ i ][ k ], m[ i ] pointeur sur la ligne), sans tableau de pointeurs a lire. */

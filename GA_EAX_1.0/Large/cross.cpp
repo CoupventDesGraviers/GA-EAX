@@ -2,6 +2,11 @@
 #include "cross.h"
 #endif
 
+#include <assert.h>
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+
 
 TCross::TCross( int N )
 {
@@ -175,8 +180,8 @@ void TCross::DoIt( TIndi& tKid, TIndi& tPa2, int numOfKids, int flagC[ 10 ], TLi
   assert( evalType == 1 || evalType == 4 );
   assert( esetType == 1 || esetType == 2 );
 
-  /* Parents identiques : aucun cycle AB, rien a recombiner. Sans ce test, Block2 trie un tableau vide et
-     TSort::Index_B lit fNumOfElementINAB[0], reste d'un appel precedent (assertion, ou valeur arbitraire). */
+  /* Parents identiques : aucun cycle AB, rien a recombiner. (Dans le code d'origine, Block2
+     triait alors un tableau vide, dont il lisait la premiere case : reste d'un appel precedent.) */
   if( fNumOfABcycle == 0 )
     return;
 
@@ -186,12 +191,12 @@ void TCross::DoIt( TIndi& tKid, TIndi& tPa2, int numOfKids, int flagC[ 10 ], TLi
     Num = fNumOfABcycle;
 
   if( esetType == 1 ){         /* Single-AB */
-    tRand->Permutation( fPermu, fNumOfABcycle, fNumOfABcycle ); 
+    tRand->Permutation( fPermu, fNumOfABcycle );
   }
   else if( esetType == 2 ){    /* Block2 */
     for( int k =0; k< fNumOfABcycle; ++k )
       fNumOfElementINAB[ k ] = fABcycleL[ fPosi_ABL[k] + 0 ];
-    tSort->Index_B( fNumOfElementINAB, fNumOfABcycle, fPermu, fNumOfABcycle );
+    tSort->Index_B( fNumOfElementINAB, fNumOfABcycle, fPermu );
   }
 
 

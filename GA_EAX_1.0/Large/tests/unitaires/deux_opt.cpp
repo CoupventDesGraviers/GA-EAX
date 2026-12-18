@@ -1,5 +1,6 @@
-// 2-opt de la population initiale : Sub() (Nagata) et SubRapide() (--2opt-rapide) doivent rendre un tour valide qui
-// est un optimum local du voisinage (candidats de rang 1 a 49, deux sens). Affiche aussi la longueur moyenne.
+// 2-opt de la population initiale : Sub() (Nagata) et SubRapide() (--2opt-rapide) doivent rendre un tour valide,
+// et pour au moins la moitie un optimum local du voisinage (candidats de rang 1 a 49, deux sens).
+// Affiche aussi la longueur moyenne.
 #define private public
 #include "../../env.h"
 #undef private
@@ -57,10 +58,11 @@ int main( int argc, char* argv[] )
       for( int r = 0; r < n; ++r ){
         k->MakeRandSol( t );
         k->DoIt( t );
-        bool ok = Valide( ev, t ) && OptimumLocal( ev, t );
-        bons += ok; somme += t.fEvaluationValue;
+        if( !Valide( ev, t ) ){ printf( "%s mode %d : TOUR INVALIDE\n", argv[ a ], mode ); echec = 1; }
+        else bons += OptimumLocal( ev, t );
+        somme += t.fEvaluationValue;
       }
-      printf( "%s %-8s : %d/%d optimums locaux valides, longueur moyenne %.1f\n", argv[ a ], mode ? "rapide" : "Nagata",
+      printf( "%s %-8s : %d/%d optimums locaux, longueur moyenne %.1f\n", argv[ a ], mode ? "rapide" : "Nagata",
               bons, n, somme / n );
       if( bons < n / 2 ) echec = 1;   /* Sub() de Nagata ne garantit pas l optimum local (retournements) */
     }

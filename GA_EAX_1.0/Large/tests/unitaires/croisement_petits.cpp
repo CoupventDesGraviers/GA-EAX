@@ -5,10 +5,9 @@
 // le pire cas pour la taille de fABcycleL (cem + 4 cases par cycle).
 // Construction : voir tests/unitaires/lancer.sh
 #include <vector>
-
 #include <algorithm>
 #include <new>
-#include <chrono>
+#include <string.h>
 #define private public   /* acces aux membres internes de TCross, pour le test seulement */
 #include "../../env.h"
 #undef private
@@ -119,7 +118,7 @@ int main( int argc, char* argv[] )
             std::reverse( v.begin() + a, v.begin() + b + 1 );
           }
         }
-        else tRand->Permutation( v.data(), N, N );
+        else tRand->Permutation( v.data(), N );
         Poser( ev, pop[ s ], v );
       }
       Frequences( ev, pop, NP, freq );
@@ -135,7 +134,8 @@ int main( int argc, char* argv[] )
         const char* m = Controle( ev, A );
         if( m == NULL ) cross->CheckValid( A );
         if( m == NULL && A.fEvaluationValue > avant ) m = "enfant plus long que le parent";
-        if( m == NULL && !( avantB == B ) ) m = "second parent modifie";
+        if( m == NULL && ( memcmp( avantB.fLink, B.fLink, sizeof( int ) * 2 * N ) ||
+                           avantB.fEvaluationValue != B.fEvaluationValue ) ) m = "second parent modifie";
         if( A.fEvaluationValue < avant ) ++nAmel;
         if( m == NULL ){
           Frequences( ev, pop, NP, ref );

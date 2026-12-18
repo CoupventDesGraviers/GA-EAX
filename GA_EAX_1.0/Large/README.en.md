@@ -31,8 +31,8 @@ on them.
 ```
 
 Developed and tested on Windows with g++ 14.2 (MinGW-w64) and Git Bash. The exact mode reproduces the original
-code compiled on Windows: on another system, `rand()` gives a different sequence and the references in
-`tests/references/` do not apply.
+code compiled on Windows: the Windows `rand()` generator is written in `rand.h`, so the sequence is the same on
+other systems (not tested).
 
 ## Usage
 
@@ -149,7 +149,7 @@ All the EUC_2D, CEIL_2D and ATT instances of the `$TSPLIB` folder (`.tsp` files 
 executable; full trajectory compared (generation lines, result, best tour), tour validity, gap to the optimum.
 The EUC_2D reference is the original code as compiled in `fab2295`; CEIL_2D and ATT, which the original code
 computes incorrectly, are compared with another executable (`--ref-autres`). Completed runs are kept in
-`tests/sorties/tsplib/` and are not run again. Up to 33810 cities: 6445 s of runs for the reference, 4077 s for
+`tests/sorties/tsplib/` and are not run again unless the executable is newer. Up to 33810 cities: 6445 s of runs for the reference, 4077 s for
 main, about 1 h with 3 processes.
 
 ### Quality (non-exact changes, and timing)
