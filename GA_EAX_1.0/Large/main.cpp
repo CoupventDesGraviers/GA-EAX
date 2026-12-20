@@ -1,6 +1,7 @@
 #include "env.h"
 #include "rand.h"
 
+#include <errno.h>
 #include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -55,17 +56,22 @@ static int Entier( const char* texte, const char* nom, int mini )
 
 
 /* Le dossier du prefixe existe-t-il et est-il inscriptible ? Verifie au depart : sinon l'echec n'apparaitrait qu'a
-   la fin du run. Ne laisse aucun fichier. */
+   la fin du run. Le fichier d'essai est cree en exclusivite ("x" : echoue s'il existe deja), donc jamais un fichier de
+   l'utilisateur ; il est supprime aussitot. */
 static void VerifieSortie( const char* dstFile )
 {
-  const std::string name = std::string( dstFile ) + "_essai.tmp";
-  FILE* fp = fopen( name.c_str(), "w" );
-  if( fp == NULL ){
-    fprintf( stderr, "cannot write %s* (missing directory ?)\n", dstFile );
-    exit( 1 );
+  for( int k = 0; k < 1000; ++k ){
+    const std::string name = std::string( dstFile ) + "_essai" + std::to_string( k ) + ".tmp";
+    FILE* fp = fopen( name.c_str(), "wx" );
+    if( fp != NULL ){
+      fclose( fp );
+      remove( name.c_str() );
+      return;
+    }
+    if( errno != EEXIST ) break;
   }
-  fclose( fp );
-  remove( name.c_str() );
+  fprintf( stderr, "cannot write %s* (missing directory ?)\n", dstFile );
+  exit( 1 );
 }
 
 

@@ -14,6 +14,8 @@ struct TLignes {
   int* base;
   int stride;
   TLignes() : base( NULL ), stride( 0 ) {}
+  TLignes( const TLignes& ) = delete;               /* copierait le pointeur : double liberation */
+  TLignes& operator = ( const TLignes& ) = delete;
   void Alloc( int n, int s ) { delete [] base; stride = s; base = new int [ (size_t)n * s ]; }
   void Free() { delete [] base; base = NULL; }
   int* operator[]( int i ) const { return base + (size_t)i * stride; }

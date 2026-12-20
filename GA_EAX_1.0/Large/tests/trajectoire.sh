@@ -38,7 +38,7 @@ un() {  # instance
   local t1=$(date +%s.%N)
   { grep -E '^[0-9]+: ' "$o.log" | sed 's/ t=.*//'
     grep -E '^n = ' "$o.log" | sed 's/ Time = .*//'
-    cat "$o"_BestSol 2>/dev/null; } > "$o.txt"
+    cat "$o"_BestSol 2>/dev/null; } | tr -d '\r' > "$o.txt"   # fins de ligne Windows (\r\n) ignorees
   awk -v i=$i -v c=$c -v a=$t0 -v b=$t1 'BEGIN{printf "%-8s code=%d %.1f s\n", i, c, b-a}' > "$o.duree"
 }
 
@@ -60,11 +60,11 @@ for i in $instances; do
     cp "$o.txt" "$refs/$i.txt"; etat="reference ecrite"
   elif [ ! -f "$refs/$i.txt" ]; then
     etat="PAS DE REFERENCE"; echec=1
-  elif cmp -s "$o.txt" "$refs/$i.txt"; then
+  elif tr -d '\r' < "$refs/$i.txt" | cmp -s "$o.txt" -; then
     etat="identique ($(wc -l < "$o.txt") lignes)"
   else
-    l=$(cmp "$o.txt" "$refs/$i.txt" | sed 's/.*line //')
-    etat="DIFFERENT a partir de la ligne $l : '$(sed -n "${l}p" "$o.txt" | cut -c1-60)' au lieu de '$(sed -n "${l}p" "$refs/$i.txt" | cut -c1-60)'"
+    l=$(tr -d '\r' < "$refs/$i.txt" | cmp "$o.txt" - | sed 's/.*line //')
+    etat="DIFFERENT a partir de la ligne $l : '$(sed -n "${l}p" "$o.txt" | cut -c1-60)' au lieu de '$(sed -n "${l}p" "$refs/$i.txt" | tr -d '\r' | cut -c1-60)'"
     echec=1
   fi
   echo "$(cat "$o.duree") val=[ $res] $etat"

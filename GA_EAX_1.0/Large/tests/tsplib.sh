@@ -73,7 +73,7 @@ un() {  # exe instance
   local c=$? t1=$(date +%s.%N)
   { grep -E '^[0-9]+: ' "$o.log" | sed 's/ t=.*//'
     grep -E '^n = ' "$o.log" | sed 's/ Time = .*//'
-    cat "$o"_BestSol 2>/dev/null; } > "$o.txt"
+    cat "$o"_BestSol 2>/dev/null; } | tr -d '\r' > "$o.txt"   # fins de ligne Windows (\r\n) ignorees
   awk -v c=$c -v a=$t0 -v b=$t1 'BEGIN{printf "code=%d %.0f\n", c, b-a}' > "$o.duree"
 }
 
