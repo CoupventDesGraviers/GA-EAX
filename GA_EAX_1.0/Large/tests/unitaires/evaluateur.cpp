@@ -85,6 +85,7 @@ int main( int, char* argv[] )
              && !Relit( ev, "10 " + v + "\n1 2 3 4 5 6 7 8 9 11\n", u ) && !Relit( ev, "10 " + v + "\n-9000000 2 3 4 5 6 7 8 9 10\n", u ),
              "villes invalides" );
     Verifie( !Relit( ev, "10 1\n1 2 3 4 5 6 7 8 9 10\n", u ), "longueur fausse" );
+    Verifie( !Relit( ev, "10 -1\n1 2 3 4 5 6 7 8 9 9\n", u ), "ville en double, longueur annoncee -1" );
     bool o;
     for( int i = 0; i < 10; ++i ){ int g = i / 5 * 5; t.fLink[ i ][ 0 ] = g + ( i + 4 ) % 5; t.fLink[ i ][ 1 ] = g + ( i + 1 ) % 5; }
     Verifie( Ecrit( ev, t, o ).empty() && !o, "deux sous-tours : rien n'est ecrit" );

@@ -38,7 +38,10 @@ run() { "$d/prog.exe" "$@" > "$d/run.log" 2>&1; }
 for s in _Result _BestSol _POP_0.tmp; do
   mkdir "$d/ko$s"; run 1 "$d/ko" 30 30 "$k" --write-pop; verifie "ecriture de $s impossible" $? 1; rm -rf "$d"/ko*
 done
-run 1 "$d/p" 30 30 "$k" --max-gen 3 --write-pop; verifie "population ecrite" $? 0
+echo garde > "$d/p_essai0.tmp"; run 1 "$d/p" 30 30 "$k" --max-gen 3 --write-pop; verifie "population ecrite" $? 0
+[ "$(cat "$d/p_essai0.tmp" 2>/dev/null)" = garde ]; verifie "fichier <prefixe>_essai0.tmp existant intact" $? 0
+{ echo "100 -1"; seq 1 99 | tr '\n' ' '; echo 1; } > "$d/double.txt"
+run 1 "$d/q" 1 30 "$k" "$d/double.txt"; verifie "population initiale : ville en double et longueur -1 refusees" $? 1
 cp "$d/p_POP_0" "$d/p_POP_snapshot"; cp "$d/p_POP_0" "$d/copie"
 run 2 "$d/p" 30 30 "$k" "$d/p_POP_0" --write-pop; verifie "2 essais, population initiale = _POP_0" $? 2
 cp "$d/copie" "$d/p_POP_0.tmp"; run 2 "$d/p" 30 30 "$k" "$d/p_POP_0.tmp" --write-pop; verifie "2 essais, population initiale = _POP_0.tmp" $? 2

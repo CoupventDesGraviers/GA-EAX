@@ -358,7 +358,8 @@ bool TEvaluator::WriteTo( FILE* fp, const TIndi& indi ) const
 }
 
 
-/* Lit un tour ; false s'il est absent, incomplet, ou si la longueur annoncee est fausse. */
+/* Lit un tour ; false s'il est absent, incomplet, si ce n'est pas une permutation, ou si la longueur annoncee est
+   fausse. */
 bool TEvaluator::ReadFrom( FILE* fp, TIndi& indi ) const
 {
   assert( Ncity == indi.fN );
@@ -372,7 +373,8 @@ bool TEvaluator::ReadFrom( FILE* fp, TIndi& indi ) const
       return false;
     if( fHilbert ) Array[ i ] = fNew[ Array[ i ] - 1 ] + 1;
   }
-  if( this->TourLength( Array ) != value ){
+  const long long length = this->TourLength( Array );   /* -1 si ce n'est pas une permutation */
+  if( length < 0 || length != value ){
     printf( "Individual is invalid \n" );
     return false;
   }
